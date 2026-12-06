@@ -164,6 +164,13 @@ export function checkSite(distDir) {
       if (bad) problems.push(`${f}: SVG のパスデータが壊れている (${bad})`);
     }
   }
+  // 明暗の背景用のロゴの字形は、logo.svg の 2 つのパスと一致すること (静的なファイルのため、logo.svg の変更で、ずれることを検出する)
+  const paths = (svg) => [...svg.matchAll(/<path\b[^>]*\bd="([^"]*)"/g)].map((m) => m[1]);
+  const logoSrc = paths(readFileSync(join(root, "assets/logo.svg"), "utf8"));
+  for (const f of ["logo-on-light.svg", "logo-on-dark.svg"]) {
+    const file = join(distDir, f);
+    if (existsSync(file) && JSON.stringify(paths(readFileSync(file, "utf8"))) !== JSON.stringify(logoSrc)) problems.push(`${f}: 字形が assets/logo.svg と異なる`);
+  }
   // 検索結果用のファビコンは、dist にあり、ICO 形式であること
   const ico = join(distDir, "favicon.ico");
   if (!existsSync(ico)) problems.push("favicon.ico がない");

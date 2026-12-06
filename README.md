@@ -57,6 +57,11 @@ npm run dev          # ローカルで配信する
 
 ## 更新情報
 
+### v0.1.4
+
+* 明暗の背景用のロゴ (`logo-on-light.svg`、`logo-on-dark.svg`) を、ビルドでの生成から、`site/assets/` の静的なファイルに変えた。外部のリポジトリの README が、GitHub の raw の URL と、テーマ用の断片 (`#gh-light-mode-only`、`#gh-dark-mode-only`) で参照するため
+* 検査に、これらの字形が `logo.svg` と一致することを追加した
+
 ### v0.1.3
 
 * 外部のリポジトリの README が参照する画像として、バッジ (`badge.svg`) と、明暗の背景用のロゴ (`logo-on-light.svg`、`logo-on-dark.svg`) を、ビルドで生成して配信するようにした

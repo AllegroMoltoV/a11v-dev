@@ -115,3 +115,16 @@ test("README が参照する画像 (バッジとロゴ) の欠落・実行され
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("明暗の背景用のロゴの字形が、logo.svg とずれたことを検出する", () => {
+  const dir = mkdtempSync(join(tmpdir(), "a11v-site-"));
+  try {
+    build({ outDir: dir, indexable: true, contact: "contact@a11v.example" });
+    assert.deepEqual(checkSite(dir).problems, []);
+    const f = join(dir, "logo-on-dark.svg");
+    writeFileSync(f, readFileSync(f, "utf8").replace(/d="M3.8 1.4/, 'd="M3.9 1.4'));
+    assert.ok(checkSite(dir).problems.some((x) => x.includes("logo-on-dark.svg: 字形が assets/logo.svg と異なる")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

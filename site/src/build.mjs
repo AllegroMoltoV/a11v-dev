@@ -12,7 +12,7 @@ const jsonLd = (obj) => JSON.stringify(obj).replace(/</g, "\\u003c");
 
 // 共有の画像 (og:image)、Organization の logo、Google の検索結果用のファビコン (トップだけが link で示す。ブラウザーは data URI のほうを選び、取得しない)。
 // dist へ、そのまま複写する。HTML からは、メタ情報・JSON-LD・link の URL でだけ参照する。
-export const STATIC_ASSETS = ["og.png", "logo.png", "favicon.ico"];
+export const STATIC_ASSETS = ["og.png", "logo.png", "favicon.ico", "logo-on-light.svg", "logo-on-dark.svg"];
 export const OG_IMAGE = { path: "/og.png", width: 1200, height: 630 };
 
 const contactFile = join(root, "data/contact.local.txt");
@@ -39,14 +39,13 @@ export function build({ outDir = join(root, "dist"), indexable = process.env.SIT
   const logo = logoSrc.replace(' role="img" aria-label="a11v"', ' aria-hidden="true"').replace("<svg ", `<svg class="lg" width="${logoW}" height="${logoH}" `);
   const favUri = "data:image/svg+xml," + encodeURIComponent(readFileSync(join(root, "assets/favicon.svg"), "utf8").trim());
 
-  // 外部のリポジトリの README が参照する画像 (バッジと、明暗の背景用のロゴ)。ロゴの字形 (logo.svg の 2 つのパス: 文字とスラー) から、色だけを変えて生成する。
-  // logo.svg は currentColor で色を決めるため、<img> では黒になり、暗い背景で見えない。色は、サイトのページと同じ値を明示する。
+  // バッジ (badge.svg) は、ロゴの字形 (logo.svg の 2 つのパス: 文字とスラー) から、色だけを変えて生成する。
+  // 明暗の背景用のロゴ (logo-on-light.svg、logo-on-dark.svg) は、静的なファイルとして assets に置く。外部のリポジトリの README が、GitHub の raw の URL で参照するため (a11v.dev の URL は、GitHub が中継して断片が外れ、GitHub のテーマに従わない)。字形が logo.svg と一致することは、check.mjs が検査する。
   const logoPaths = [...logoSrc.matchAll(/<path d="([^"]+)"\/>/g)].map((m) => m[1]);
   if (logoPaths.length !== 2) throw new Error("logo.svg のパスが 2 つではない (文字とスラー)");
   const [vbX, vbY, vbW, vbH] = logoSrc.match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/).slice(1).map(Number);
   const viewBox = `${vbX} ${vbY} ${vbW} ${vbH}`;
   const glyph = (main, slur) => `<path fill="${main}" d="${logoPaths[0]}"/><path fill="${slur}" d="${logoPaths[1]}"/>`;
-  const standaloneLogo = (main, slur) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${vbW}" height="${vbH}" role="img" aria-label="a11v lab">${glyph(main, slur)}</svg>`;
   const BADGE = { height: 20, glyphHeight: 14, padX: 6, gap: 5, textWidth: 16, bg: "#1c1233", main: "#f4eeff", slur: "#ebadcb", text: "#c9b8ee" };
   const glyphWidth = (vbW * BADGE.glyphHeight) / vbH;
   const badgeWidth = Math.ceil(BADGE.padX * 2 + glyphWidth + BADGE.gap + BADGE.textWidth);
@@ -128,8 +127,6 @@ ${x.articles.length ? `<h2>Articles</h2><ul>${x.articles.map((a) => `<li><a href
   files.set("404.html", page({ title: `Page not found - ${data.name}`, description: "Page not found.", body: `${head}\n<p>Page not found.</p>\n<p><a href="/">All work</a></p>`, noindex: true }));
 
   files.set("badge.svg", badge);
-  files.set("logo-on-light.svg", standaloneLogo("#1c1233", "#8b1850"));
-  files.set("logo-on-dark.svg", standaloneLogo("#f4eeff", "#ebadcb"));
 
   const urls = ["/", ...items.map((x) => `/${x.slug}`)];
   files.set("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${origin}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
