@@ -2,7 +2,7 @@
 // 加えて、実際のビルド結果が検査を通ること (非公開と公開の両方)。正常な書き方の網羅は目的にしない。
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -92,6 +92,25 @@ test("og:image が指すファイルがない、または PNG ではない場合
     assert.ok(checkSite(dir).problems.some((x) => x.includes("og:image が指すファイルがない")));
     writeFileSync(join(dir, "og.png"), "not a png at all, just text");
     assert.ok(checkSite(dir).problems.some((x) => x.includes("PNG ではない")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("README が参照する画像 (バッジとロゴ) の欠落・実行される要素・パスの破損を検出する", () => {
+  const dir = mkdtempSync(join(tmpdir(), "a11v-site-"));
+  try {
+    build({ outDir: dir, indexable: true, contact: "contact@a11v.example" });
+    assert.deepEqual(checkSite(dir).problems, []);
+    rmSync(join(dir, "logo-on-dark.svg"));
+    assert.ok(checkSite(dir).problems.some((x) => x.includes("logo-on-dark.svg: ファイルがない")));
+    build({ outDir: dir, indexable: true, contact: "contact@a11v.example" });
+    const badge = join(dir, "badge.svg");
+    const src = readFileSync(badge, "utf8");
+    writeFileSync(badge, src.replace("</svg>", '<script>alert(1)</script></svg>'));
+    assert.ok(checkSite(dir).problems.some((x) => x.includes("badge.svg: 実行される要素か外部の参照を含む")));
+    writeFileSync(badge, src.replace(/d="([^"]{20})/, 'd="M58.5 0.3Q57.9 0.3 57.50Q57.1-0.4 57.2-1.1 $1').replace(/^(<svg[^>]*>)/, "$1"));
+    assert.ok(checkSite(dir).problems.some((x) => x.includes("badge.svg: SVG のパスデータが壊れている")));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

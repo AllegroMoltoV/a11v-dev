@@ -39,6 +39,20 @@ export function build({ outDir = join(root, "dist"), indexable = process.env.SIT
   const logo = logoSrc.replace(' role="img" aria-label="a11v"', ' aria-hidden="true"').replace("<svg ", `<svg class="lg" width="${logoW}" height="${logoH}" `);
   const favUri = "data:image/svg+xml," + encodeURIComponent(readFileSync(join(root, "assets/favicon.svg"), "utf8").trim());
 
+  // 外部のリポジトリの README が参照する画像 (バッジと、明暗の背景用のロゴ)。ロゴの字形 (logo.svg の 2 つのパス: 文字とスラー) から、色だけを変えて生成する。
+  // logo.svg は currentColor で色を決めるため、<img> では黒になり、暗い背景で見えない。色は、サイトのページと同じ値を明示する。
+  const logoPaths = [...logoSrc.matchAll(/<path d="([^"]+)"\/>/g)].map((m) => m[1]);
+  if (logoPaths.length !== 2) throw new Error("logo.svg のパスが 2 つではない (文字とスラー)");
+  const [vbX, vbY, vbW, vbH] = logoSrc.match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/).slice(1).map(Number);
+  const viewBox = `${vbX} ${vbY} ${vbW} ${vbH}`;
+  const glyph = (main, slur) => `<path fill="${main}" d="${logoPaths[0]}"/><path fill="${slur}" d="${logoPaths[1]}"/>`;
+  const standaloneLogo = (main, slur) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${vbW}" height="${vbH}" role="img" aria-label="a11v lab">${glyph(main, slur)}</svg>`;
+  const BADGE = { height: 20, glyphHeight: 14, padX: 6, gap: 5, textWidth: 16, bg: "#1c1233", main: "#f4eeff", slur: "#ebadcb", text: "#c9b8ee" };
+  const glyphWidth = (vbW * BADGE.glyphHeight) / vbH;
+  const badgeWidth = Math.ceil(BADGE.padX * 2 + glyphWidth + BADGE.gap + BADGE.textWidth);
+  const n1 = (x) => x.toFixed(1);
+  const badge = `<svg xmlns="http://www.w3.org/2000/svg" width="${badgeWidth}" height="${BADGE.height}" role="img" aria-label="a11v lab"><title>a11v lab</title><rect width="${badgeWidth}" height="${BADGE.height}" rx="3" fill="${BADGE.bg}"/><svg x="${BADGE.padX}" y="${(BADGE.height - BADGE.glyphHeight) / 2}" width="${n1(glyphWidth)}" height="${BADGE.glyphHeight}" viewBox="${viewBox}">${glyph(BADGE.main, BADGE.slur)}</svg><text x="${n1(BADGE.padX + glyphWidth + BADGE.gap)}" y="14" fill="${BADGE.text}" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" textLength="${BADGE.textWidth}" lengthAdjust="spacingAndGlyphs">lab</text></svg>`;
+
   // CSS (問いによる絞り込みは、問いの一覧から生成する)
   const filters = data.questions
     .map(({ id }) => `body:has(#f-${id}:target) tr[data-q]:not([data-q~=${id}]){display:none}body:has(#f-${id}:target) tbody:not(:has(tr[data-q~=${id}])){display:none}body:has(#f-${id}:target) nav a[href="#f-${id}"]{background:var(--fg);color:var(--bg);text-decoration:none}`)
@@ -112,6 +126,10 @@ ${x.articles.length ? `<h2>Articles</h2><ul>${x.articles.map((a) => `<li><a href
   }
   // 存在しない URL の応答。検索エンジンには常に登録させない。
   files.set("404.html", page({ title: `Page not found - ${data.name}`, description: "Page not found.", body: `${head}\n<p>Page not found.</p>\n<p><a href="/">All work</a></p>`, noindex: true }));
+
+  files.set("badge.svg", badge);
+  files.set("logo-on-light.svg", standaloneLogo("#1c1233", "#8b1850"));
+  files.set("logo-on-dark.svg", standaloneLogo("#f4eeff", "#ebadcb"));
 
   const urls = ["/", ...items.map((x) => `/${x.slug}`)];
   files.set("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${origin}${u}</loc></url>`).join("\n")}\n</urlset>\n`);

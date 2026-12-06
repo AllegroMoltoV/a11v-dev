@@ -9,6 +9,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const SIZE_LIMIT = 10 * 1024;
 export const brSize = (s) => brotliCompressSync(Buffer.from(s), { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length;
 
+export const IMAGE_SVGS = ["badge.svg", "logo-on-light.svg", "logo-on-dark.svg"];
+
 const ARGS = { M: 2, L: 2, H: 1, V: 1, A: 7, Q: 4, C: 6, Z: 0 };
 // SVG のパスデータ: コマンドごとの引数の数が正しいこと (数値の区切りの欠落で、描画が途中で止まることを検出する)
 function badPathData(d) {
@@ -148,6 +150,19 @@ export function checkSite(distDir) {
     const buf = readFileSync(file);
     if (buf.length < 24 || buf.readUInt32BE(0) !== 0x89504e47) problems.push(`og:image が PNG ではない: ${f}`);
     else if (buf.readUInt32BE(16) < 1200) problems.push(`og:image の幅が 1200 px 未満: ${f} (${buf.readUInt32BE(16)} px)`);
+  }
+  // 外部のリポジトリの README が参照する画像 (バッジと、明暗の背景用のロゴ)。README に埋め込まれるため、実行されるものや外部の参照を含めない
+  for (const f of IMAGE_SVGS) {
+    const file = join(distDir, f);
+    if (!existsSync(file)) { problems.push(`${f}: ファイルがない (README が参照する画像)`); continue; }
+    const svg = readFileSync(file, "utf8");
+    if (!/^<svg\b[^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(svg)) problems.push(`${f}: SVG として始まっていない`);
+    if (Buffer.byteLength(svg) > 4096) problems.push(`${f}: 4 KB を超える (${Buffer.byteLength(svg)} B)`);
+    if (/<script\b|<foreignObject\b|\son\w+\s*=|\bhref\s*=|@import|url\(\s*["']?(?!#)|<image\b/i.test(svg)) problems.push(`${f}: 実行される要素か外部の参照を含む`);
+    for (const m of svg.matchAll(/\bd="([^"]*)"/g)) {
+      const bad = badPathData(m[1]);
+      if (bad) problems.push(`${f}: SVG のパスデータが壊れている (${bad})`);
+    }
   }
   // 検索結果用のファビコンは、dist にあり、ICO 形式であること
   const ico = join(distDir, "favicon.ico");
