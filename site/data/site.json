@@ -117,7 +117,7 @@
       "links": [
         {
           "label": "Site",
-          "url": "https://soko-kun.allegromoltov.jp/"
+          "url": "https://soko-kun.a11v.dev/"
         },
         {
           "label": "Source",
@@ -125,7 +125,7 @@
         },
         {
           "label": "MCP endpoint",
-          "url": "https://soko-kun.allegromoltov.jp/mcp"
+          "url": "https://soko-kun.a11v.dev/mcp"
         }
       ],
       "articles": [
@@ -186,7 +186,7 @@
       "links": [
         {
           "label": "Site",
-          "url": "https://audio-soko-kun.allegromoltov.jp/"
+          "url": "https://audio-soko-kun.a11v.dev/"
         },
         {
           "label": "Source",
@@ -194,7 +194,7 @@
         },
         {
           "label": "MCP endpoint",
-          "url": "https://audio-soko-kun.allegromoltov.jp/mcp"
+          "url": "https://audio-soko-kun.a11v.dev/mcp"
         }
       ],
       "articles": []
@@ -222,7 +222,7 @@
       "links": [
         {
           "label": "Listing",
-          "url": "https://soko-kun.allegromoltov.jp/plugins/allegromoltov/simple-pitchshift?lang=en"
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/simple-pitchshift?lang=en"
         },
         {
           "label": "Source",
@@ -271,7 +271,7 @@
       "links": [
         {
           "label": "Listing",
-          "url": "https://soko-kun.allegromoltov.jp/plugins/allegromoltov/loudness-balance-monitor?lang=en"
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/loudness-balance-monitor?lang=en"
         },
         {
           "label": "Source",
@@ -320,7 +320,7 @@
       "links": [
         {
           "label": "Listing",
-          "url": "https://soko-kun.allegromoltov.jp/plugins/allegromoltov/simple-drop-shadow?lang=en"
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/simple-drop-shadow?lang=en"
         },
         {
           "label": "Source",
@@ -361,7 +361,7 @@
       "links": [
         {
           "label": "Listing",
-          "url": "https://soko-kun.allegromoltov.jp/plugins/allegromoltov/realtime-translate-summary?lang=en"
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/realtime-translate-summary?lang=en"
         },
         {
           "label": "Source",
@@ -406,7 +406,7 @@
       "links": [
         {
           "label": "Listing",
-          "url": "https://soko-kun.allegromoltov.jp/plugins/allegromoltov/ai-assistant-for-obs?lang=en"
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/ai-assistant-for-obs?lang=en"
         },
         {
           "label": "Source",
@@ -548,7 +548,7 @@
       "links": [
         {
           "label": "Listing",
-          "url": "https://soko-kun.allegromoltov.jp/plugins/allegromoltov/image-degradation?lang=en"
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/image-degradation?lang=en"
         },
         {
           "label": "Source",
