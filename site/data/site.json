@@ -186,7 +186,7 @@
       "links": [
         {
           "label": "Site",
-          "url": "https://audio-soko-kun.allegromoltov.jp/"
+          "url": "https://audio-soko-kun.a11v.dev/"
         },
         {
           "label": "Source",
@@ -194,7 +194,7 @@
         },
         {
           "label": "MCP endpoint",
-          "url": "https://audio-soko-kun.allegromoltov.jp/mcp"
+          "url": "https://audio-soko-kun.a11v.dev/mcp"
         }
       ],
       "articles": []
