@@ -556,6 +556,43 @@
         }
       ],
       "articles": []
+    },
+    {
+      "slug": "easy-sync-editor",
+      "name": "EasySyncEditor",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "A web text editor for fiction writers that saves manuscript history to a GitHub repository and hides Git commands behind plain actions.",
+      "what": "A web app for PC and smartphone. Writers edit manuscripts offline and reflect them to a GitHub repository with one action, so Git keeps the change history. Fetching the latest version is a separate action. The Pro plan adds backup and is for CREATIA subscribers who apply for it. The service shows no ads and no tracking, and its interface is in Japanese.",
+      "why": "Git is useful but hard for people who do not use it daily. The author wanted such people to get change history and restore without learning git add, git commit and git push.",
+      "forWhom": "People who write fiction and want change history without learning Git.",
+      "learned": [
+        "The author did not turn Git commands into buttons. One action, reflect changes, replaces add, commit and push. Fetching stays separate, because a single sync button would not tell users which way the data moves.",
+        "In a recent overhaul the author listed small annoyances found by using the app daily, such as flicker and inconsistent menu places, and fixed them instead of adding features.",
+        "The article says recovery after an offline restart or a failed reflect remains to be worked on."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-10",
+      "release": "none (web service)",
+      "note": "The source code is private. This page uses only the public service page, checked on 2026-12-10, and the author's article of 2026-10-24. The article is Japanese.",
+      "links": [
+        {
+          "label": "Service (Japanese)",
+          "url": "https://editor.allegromoltov.jp"
+        }
+      ],
+      "articles": [
+        {
+          "title": "Git の複雑さを隠したくて作った EasySyncEditor をアプデした話",
+          "lang": "ja",
+          "where": "note",
+          "date": "2026-10-24",
+          "url": "https://note.com/allegromoltov/n/n9c9953d4b7a2",
+          "desc": "Explains how Git terms were kept out of the interface and what the overhaul fixed."
+        }
+      ]
     }
   ],
   "listOnly": [
