@@ -593,6 +593,310 @@
           "desc": "Explains how Git terms were kept out of the interface and what the overhaul fixed."
         }
       ]
+    },
+    {
+      "slug": "vrm-actor",
+      "name": "VRM Actor",
+      "group": "product",
+      "questions": [
+        "simplicity",
+        "verifiable"
+      ],
+      "summary": "An OBS Studio source that animates a VRM avatar from a webcam and microphone.",
+      "what": "The webcam tracks head movement, blinks and expressions. Microphone volume drives the mouth. OBS receives the avatar on a transparent background.",
+      "why": "A streamer can use a camera for tracking while keeping the camera image out of the broadcast.",
+      "forWhom": "Streamers who use a VRM model in OBS Studio.",
+      "learned": [
+        "The microphone can animate the mouth even when viewers hear nothing. To send speech to the stream, the user sets up audio separately in OBS."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-17",
+      "release": "v0.1.4 (2026-12-17)",
+      "note": "Windows x64. Tracking runs locally.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/vrm-actor?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/vrm-actor"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "broadcascript",
+      "name": "Broadcascript",
+      "group": "product",
+      "questions": [
+        "conventions"
+      ],
+      "summary": "An OBS Studio plugin for scripting live scenes, sound and captions in JavaScript.",
+      "what": "A script builds a timeline before playback. OBS then animates sources, switches scenes and plays audio while live inputs keep updating.",
+      "why": "A prerecorded cutscene would freeze the performer's reactions into the clip. A timeline can move a live avatar through the same sequence on cue.",
+      "forWhom": "Streamers and video creators who want to repeat a sequence of cues.",
+      "learned": [
+        "During a seven-second trip into orbit on a livestream, the avatar kept responding to the performer. When the sequence ended, the original scene layout returned automatically."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-16",
+      "release": "v1.3.1 (2026-12-16)",
+      "note": "OBS Studio 33 or later on Windows x64. The optional AI chat uses the user's OpenAI API key.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/broadcascript?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/broadcascript"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "broadcasteract",
+      "name": "Broadcasteract",
+      "group": "experiment",
+      "questions": [
+        "conventions",
+        "lightweight"
+      ],
+      "summary": "An OBS Studio plugin that turns a live video source into game input.",
+      "what": "A JavaScript game reads the opacity of an OBS source or scene during play. In Dodge It!, a streamer moves an avatar to dodge a shrinking target.",
+      "why": "The experiment explores how much of a game engine OBS already provides through its video compositor and audio mixer.",
+      "forWhom": "Game makers and streamers who want to play inside a broadcast scene.",
+      "learned": [
+        "Sampling opacity on a 320 × 180 grid lets a game check for hits against a silhouette. Thin outlines and small holes can fall between samples."
+      ],
+      "state": "In progress",
+      "updated": "2026-12-17",
+      "release": "v0.1.1 (2026-12-17)",
+      "note": "Windows x64. A game can use one video input.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/broadcasteract?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/broadcasteract"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "simple-pitchshift-audio",
+      "name": "Simple Pitch Shift for VST 3 and CLAP",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "A DAW effect that changes vocal pitch and tone independently.",
+      "what": "Pitch and formant each span an octave in either direction. A shorter processing window follows changes faster, while a longer one smooths the sound.",
+      "why": "This port brings the voice processing from the OBS Studio filter into a digital audio workstation (DAW).",
+      "forWhom": "Singers and editors working with recorded or live vocals.",
+      "learned": [
+        "At a given sample rate, latency stays constant even when the processing window changes or pitch returns to zero. The DAW can keep the track aligned throughout the edit."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-12",
+      "release": "v1.1.1 (2026-12-12)",
+      "note": "VST 3 and CLAP for Windows x64 and Linux x86_64.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://audio-soko-kun.a11v.dev/plugins/allegromoltov/simple-pitchshift-audio?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-pitchshift-audio"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "simple-binaural-audio",
+      "name": "Simple Binaural",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "A DAW effect that places a sound around a listener wearing headphones.",
+      "what": "Set the direction, height and distance of a sound, then add room reflections. Resonance Audio renders the result in stereo for headphones.",
+      "why": "Ordinary left and right panning gives no direct control over height or distance.",
+      "forWhom": "Sound designers placing voices or effects in a headphone mix.",
+      "learned": [
+        "The plugin averages the left and right channels before positioning the sound. To place two sounds independently, give each its own track and plugin instance."
+      ],
+      "state": "Maintained",
+      "updated": "2026-11-19",
+      "release": "v1.0.1 (2026-11-19)",
+      "note": "VST 3 and CLAP for Windows x64 and Linux x86_64.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://audio-soko-kun.a11v.dev/plugins/allegromoltov/simple-binaural-audio?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-binaural-audio"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "simple-denoise-audio",
+      "name": "Simple Denoise",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "A single control for reducing background noise in voice recordings.",
+      "what": "RNNoise reduces sounds such as fan noise. The Amount control in the DAW blends the processed voice with the original recording.",
+      "why": "A microphone can pick up a steady hum from an air conditioner along with the speaker's voice.",
+      "forWhom": "Editors cleaning up recorded speech in a DAW.",
+      "learned": [
+        "At 48 kHz, processing adds about 30 ms. Delaying the original signal by the same amount keeps both versions aligned as the mix changes, but a speaker monitoring live can hear the delay."
+      ],
+      "state": "Maintained",
+      "updated": "2026-11-17",
+      "release": "v1.0.0 (2026-11-17)",
+      "note": "VST 3 and CLAP for Windows x64 and Linux x86_64.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://audio-soko-kun.a11v.dev/plugins/allegromoltov/simple-denoise-audio?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-denoise-audio"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "simple-spectrum-audio",
+      "name": "Simple Spectrum",
+      "group": "product",
+      "questions": [
+        "verifiable",
+        "lightweight"
+      ],
+      "summary": "A DAW analyzer that plots frequencies from 20 Hz to 20 kHz without changing the audio.",
+      "what": "A resizable display plots level against frequency on a logarithmic scale. Increasing resolution separates nearby bass frequencies but slows the display's response.",
+      "why": "The analyzer needs to keep audio flowing even when drawing the graph takes time.",
+      "forWhom": "Musicians and engineers inspecting the frequency balance of a mix.",
+      "learned": [
+        "The audio thread only passes samples to the interface. The interface thread computes the spectrum and draws it. Tests on Windows and Linux use the same reference image to check the rendering."
+      ],
+      "state": "Maintained",
+      "updated": "2026-11-16",
+      "release": "v1.0.1 (2026-11-16)",
+      "note": "VST 3 and CLAP for Windows x64 and Linux x86_64.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://audio-soko-kun.a11v.dev/plugins/allegromoltov/simple-spectrum-audio?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-spectrum-audio"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "simple-glitch-audio",
+      "name": "Simple Glitch",
+      "group": "product",
+      "questions": [
+        "verifiable"
+      ],
+      "summary": "A tempo-synced DAW effect that chops audio into stutters, gaps and reversed slices.",
+      "what": "The effect divides a track into musical intervals. The user sets the probability of a glitch, the slice length, the amount of bit crushing and the mix.",
+      "why": "A producer who likes an unexpected rhythm during playback needs to hear it again in the exported track.",
+      "forWhom": "Producers adding rhythmic variations to a loop or track.",
+      "learned": [
+        "When the DAW supplies the playback position, the slice number determines the effect. Replaying the same passage reproduces the pattern. Without that position, the plugin uses its own clock."
+      ],
+      "state": "Maintained",
+      "updated": "2026-11-16",
+      "release": "v1.0.0 (2026-11-16)",
+      "note": "VST 3 and CLAP for Windows x64 and Linux x86_64.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://audio-soko-kun.a11v.dev/plugins/allegromoltov/simple-glitch-audio?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-glitch-audio"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "simple-pinknoise-audio",
+      "name": "Simple Pink Noise",
+      "group": "product",
+      "questions": [
+        "verifiable"
+      ],
+      "summary": "A stereo pink noise generator with one volume control.",
+      "what": "The two channels generate independent noise. Above about 20 Hz, the level falls by 3 dB per octave.",
+      "why": "A companion to Simple White Noise, this instrument adds a measurable signal characteristic to the release checks.",
+      "forWhom": "DAW users who need a pink noise signal to check a spectrum display.",
+      "learned": [
+        "The filter adapts to the host sample rate to keep the same spectral slope. A spectrum test checks the filter separately from the checks that the plugin loads."
+      ],
+      "state": "Maintained",
+      "updated": "2026-11-16",
+      "release": "v1.0.0 (2026-11-16)",
+      "note": "VST 3 and CLAP for Windows x64 and Linux x86_64.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://audio-soko-kun.a11v.dev/plugins/allegromoltov/simple-pinknoise-audio?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-pinknoise-audio"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "simple-whitenoise-audio",
+      "name": "Simple White Noise",
+      "group": "product",
+      "questions": [
+        "simplicity",
+        "verifiable"
+      ],
+      "summary": "A stereo white noise generator for a DAW with one volume control.",
+      "what": "Each channel generates independent white noise. Volume changes take about 10 ms to reach the new level.",
+      "why": "A small instrument gave the author a way to try the full process of building, testing and publishing a verifiable audio plugin.",
+      "forWhom": "DAW users who need a steady source of white noise.",
+      "learned": [
+        "One CLAP implementation produces both formats through clap-wrapper. The release workflow checks the builds with clap-validator and pluginval and attaches a build provenance attestation to the archives."
+      ],
+      "state": "Maintained",
+      "updated": "2026-11-15",
+      "release": "v1.1.0 (2026-11-15)",
+      "note": "VST 3 and CLAP for Windows x64 and Linux x86_64.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://audio-soko-kun.a11v.dev/plugins/allegromoltov/simple-whitenoise-audio?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-whitenoise-audio"
+        }
+      ],
+      "articles": []
     }
   ],
   "listOnly": [
