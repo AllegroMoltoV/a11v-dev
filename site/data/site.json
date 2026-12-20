@@ -111,8 +111,8 @@
         "A check that could not read, parse or list a target must not pass it. It records undetermined or error."
       ],
       "state": "Maintained",
-      "updated": "2026-11-27",
-      "release": "v0.3.7 (2026-11-23)",
+      "updated": "2026-12-11",
+      "release": "v0.3.28 (2026-12-11)",
       "note": "Free to use. MIT license.",
       "links": [
         {
@@ -180,8 +180,8 @@
         "Separate copies meant fixing the same defect twice, again and again. The shared base is now kept identical, fixed in Plugin Soko-kun first."
       ],
       "state": "Maintained",
-      "updated": "2026-11-27",
-      "release": "none (runs as a site)",
+      "updated": "2026-12-13",
+      "release": "v0.1.54 (2026-12-13)",
       "note": "Free to use. MIT license.",
       "links": [
         {
@@ -440,17 +440,17 @@
         "verifiable",
         "sustainable"
       ],
-      "summary": "A public rule set and setup scripts that guide how Claude Code works across many sessions.",
-      "what": "Five rule files cover project management, testing, writing style, working principles and Beads task records. The repository also holds three skills and setup scripts. Two hook scripts block specific shell patterns and flag Markdown style errors.",
-      "why": "Claude Code re-injects only CLAUDE.md and .claude/rules/ after context compaction. Rules must live there to survive compaction.",
-      "forWhom": "Developers who run Claude Code over many sessions and want their working rules kept in a versioned repository.",
+      "summary": "Rules, skills and setup scripts for keeping Claude Code sessions consistent across projects.",
+      "what": "Six rule files cover research and verification, communication, operations, wording, record keeping and Markdown formatting. Five skills guide project planning, Beads setup, project setup, software testing and technical blogging.",
+      "why": "A long coding session can outlast the conversation that established its ground rules. Claude Code reloads the core rules after context compaction and loads the Markdown rules when it works on Markdown files.",
+      "forWhom": "Developers who use Claude Code across projects and want to maintain their working agreements in one repository.",
       "learned": [
-        "A Stop hook cannot force a record. It only reminds the agent. Hooks block only rules that a lexical check can decide.",
-        "The author cut rules because written rules still went unfollowed, and adding text made the rule set itself larger."
+        "Keep recurring decisions in rules and put step-by-step instructions in skills. A developer can call on the planning skill to have a separate agent challenge a plan.",
+        "Limit automated checks to the files they apply to. The Markdown hook checks Japanese word choice and kana usage only in blog drafts under .appendix/BLOGS/ named *-draft.md."
       ],
       "state": "Maintained",
-      "updated": "2026-11-18",
-      "release": "v2.28.0 (2026-11-18)",
+      "updated": "2026-12-20",
+      "release": "v3.4.0 (2026-12-20)",
       "note": "",
       "links": [
         {
