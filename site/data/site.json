@@ -346,17 +346,17 @@
         "simplicity",
         "verifiable"
       ],
-      "summary": "An OBS Studio plugin that turns Japanese speech into live captions, English captions and a short summary.",
-      "what": "A dock plugin that fills OBS text sources with Japanese captions, English captions and a Japanese summary of the last 5 minutes, up to 3 lines. It uses the user's own OpenAI API key. Windows x64 only.",
+      "summary": "An OBS Studio plugin for live captions, two-way translation between Japanese and English, and summaries in either language.",
+      "what": "This OBS Studio dock writes live captions, translations and summaries to text sources. Choose Japanese or English as the spoken language. If you enable translation, the plugin translates captions into the other language. You can choose either language for the summary, which covers the last 5 minutes in up to 3 lines. Requires Windows x64 and your own OpenAI API key. OpenAI bills API usage separately.",
       "why": "It rebuilds the author's Python tool as a native plugin. The Python tool needed a runtime, a .env file, OBS WebSocket setup and named text sources.",
-      "forWhom": "Japanese-speaking streamers who use OBS Studio and want live Japanese captions, English captions and a summary.",
+      "forWhom": "Streamers who speak Japanese or English and want to show live captions, translations or a short recap in OBS Studio.",
       "learned": [
         "No compared model met every condition: one exceeded the line limit on 57 summary lines, and another wrote text that the speech did not contain.",
         "At reasoning effort low, 25 of 53 summary calls failed for one model and 21 of 53 for another, with empty bodies."
       ],
       "state": "Maintained",
-      "updated": "2026-11-19",
-      "release": "v1.0.4 (2026-11-19)",
+      "updated": "2026-12-20",
+      "release": "v1.1.0 (2026-12-20)",
       "note": "GPL-2.0. Windows x64 only. Replaces the ended Realtime Summary Generator.",
       "links": [
         {
@@ -894,6 +894,38 @@
         {
           "label": "Source",
           "url": "https://github.com/AllegroMoltoV/simple-whitenoise-audio"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "simple-emergency-switch",
+      "name": "Simple Emergency Switch",
+      "group": "experiment",
+      "questions": [
+        "simplicity",
+        "verifiable"
+      ],
+      "summary": "An OBS Studio plugin that switches to a preset scene when it receives an earthquake early warning from Japan.",
+      "what": "During a live stream, the plugin responds to warnings for any region in Japan. It switches to a scene you choose in advance, such as an away screen. Streaming and recording continue. You switch back manually.",
+      "why": "A streamer's reaction to shaking can give viewers clues about their location. Switching away from the camera can limit what viewers see.",
+      "forWhom": "Streamers in Japan who want to keep their reaction off camera during a broadcast.",
+      "learned": [
+        "A connection to the relay alone does not mean warnings can reach OBS. In a simulated outage, the relay stayed connected to clients while the upstream feed stopped. The plugin shows connection and monitoring status separately.",
+        "Switching scenes leaves global audio devices active. A test recording can reveal whether the microphone or desktop audio still reaches viewers."
+      ],
+      "state": "In progress",
+      "updated": "2026-12-18",
+      "release": "v0.1.2 (2026-12-18)",
+      "note": "Windows x64. Tested with simulated warnings in OBS Studio 33.0.3. Switching on a real warning remains unverified. Do not rely on this plugin for safety or evacuation decisions.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/simple-emergency-switch?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-emergency-switch"
         }
       ],
       "articles": []
