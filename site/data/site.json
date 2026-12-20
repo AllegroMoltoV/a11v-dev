@@ -314,8 +314,8 @@
         "A C-style cast compiled in HLSL but not in OpenGL, so D3D11-only checks missed it. Version 0.1.2 and earlier may not have drawn shadows on macOS or Linux."
       ],
       "state": "Maintained",
-      "updated": "2026-11-15",
-      "release": "v1.0.4 (2026-11-15)",
+      "updated": "2026-11-16",
+      "release": "v1.0.4 (2026-11-16)",
       "note": "GPL-2.0. Checked on real hardware only with Windows and OBS Studio 33.0.1.",
       "links": [
         {
@@ -602,17 +602,17 @@
         "simplicity",
         "verifiable"
       ],
-      "summary": "An OBS Studio source that animates a VRM avatar from a webcam and microphone.",
-      "what": "The webcam tracks head movement, blinks and expressions. Microphone volume drives the mouth. OBS receives the avatar on a transparent background.",
+      "summary": "An OBS Studio source that animates a VRM 0.x avatar locally using a webcam and microphone.",
+      "what": "A webcam tracks head movement, blinks and expressions. Microphone volume drives mouth movement. The source outputs the avatar on a transparent background. To let viewers hear your voice, set up the microphone separately in OBS.",
       "why": "A streamer can use a camera for tracking while keeping the camera image out of the broadcast.",
-      "forWhom": "Streamers who use a VRM model in OBS Studio.",
+      "forWhom": "Streamers who want to animate an avatar directly in OBS Studio without showing their camera feed.",
       "learned": [
-        "The microphone can animate the mouth even when viewers hear nothing. To send speech to the stream, the user sets up audio separately in OBS."
+        "Decoding camera frames directly into the drawing buffer avoids an extra copy. In a test with OBS Studio 33.0.3, the median time to decode and transfer a 320 × 180 frame fell from 0.6–0.7 ms to 0.1 ms. Reversing the test order did not reproduce a drop in overall OBS CPU usage."
       ],
       "state": "Maintained",
-      "updated": "2026-12-17",
-      "release": "v0.1.4 (2026-12-17)",
-      "note": "Windows x64. Tracking runs locally.",
+      "updated": "2026-12-19",
+      "release": "v0.1.6 (2026-12-19)",
+      "note": "Windows x64. Requires a VRM 0.x model with embedded textures.",
       "links": [
         {
           "label": "Listing",
@@ -663,17 +663,18 @@
         "conventions",
         "lightweight"
       ],
-      "summary": "An OBS Studio plugin that turns a live video source into game input.",
-      "what": "A JavaScript game reads the opacity of an OBS source or scene during play. In Dodge It!, a streamer moves an avatar to dodge a shrinking target.",
+      "summary": "An OBS Studio plugin for JavaScript games that respond to a player's movements and sounds.",
+      "what": "Games run inside an OBS scene. In Dodge It!, lean out of the target's path. In Balance It!, move to catch baskets of soba on a tray. In Spin It!, lean to steer and make a short sound to attack.",
       "why": "The experiment explores how much of a game engine OBS already provides through its video compositor and audio mixer.",
-      "forWhom": "Game makers and streamers who want to play inside a broadcast scene.",
+      "forWhom": "Streamers who want to play on camera or with an avatar, and developers who build games for live broadcasts.",
       "learned": [
-        "Sampling opacity on a 320 × 180 grid lets a game check for hits against a silhouette. Thin outlines and small holes can fall between samples."
+        "Games sample opacity on a 320 × 180 grid to detect collisions with a silhouette. Thin outlines and small holes can fall between samples.",
+        "The test scripts can move the video input and capture a sequence of screenshots. Creators can compare the first run with a restart and match each image to the recorded actions."
       ],
       "state": "In progress",
-      "updated": "2026-12-17",
-      "release": "v0.1.1 (2026-12-17)",
-      "note": "Windows x64. A game can use one video input.",
+      "updated": "2026-12-20",
+      "release": "v0.3.2 (2026-12-20)",
+      "note": "Windows x64. A game can use one video input and one audio input. It receives only the volume level from the audio source. The test scripts are in the source ZIP.",
       "links": [
         {
           "label": "Listing",
