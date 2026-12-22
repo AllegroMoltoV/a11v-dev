@@ -126,6 +126,10 @@
         {
           "label": "MCP endpoint",
           "url": "https://soko-kun.a11v.dev/mcp"
+        },
+        {
+          "label": "Streaming Plugin Dev on Agensi",
+          "url": "https://www.agensi.io/skills/streaming-plugin-dev"
         }
       ],
       "articles": [
@@ -195,6 +199,10 @@
         {
           "label": "MCP endpoint",
           "url": "https://audio-soko-kun.a11v.dev/mcp"
+        },
+        {
+          "label": "Audio Plugin Dev on Agensi",
+          "url": "https://www.agensi.io/skills/audio-plugin-dev"
         }
       ],
       "articles": []
@@ -218,7 +226,7 @@
       "state": "Maintained",
       "updated": "2026-11-14",
       "release": "v1.1.3 (2026-11-14)",
-      "note": "GPL-2.0. Checked on real hardware only with Windows 11 and OBS Studio 33.0.1.",
+      "note": "GPL-2.0. Windows (tested), macOS and Linux.",
       "links": [
         {
           "label": "Listing",
@@ -256,8 +264,8 @@
         "simplicity",
         "verifiable"
       ],
-      "summary": "An OBS Studio dock that rates the loudness balance of voice and BGM in three colors.",
-      "what": "A realtime monitor shows loudness and peak level for the selected voice and BGM sources. A recording monitor records the final mix for up to 30 seconds and plays it back.",
+      "summary": "An OBS Studio dock that shows the loudness balance between voice and music.",
+      "what": "Check voice and music levels in real time with a three-color indicator. Record and replay up to 30 seconds of the final mix.",
       "why": "To judge before streaming whether the voice is easy to hear and clipping is likely, and to review the OBS volume settings.",
       "forWhom": "Streamers who mix a voice with BGM in OBS Studio.",
       "learned": [
@@ -267,7 +275,7 @@
       "state": "Maintained",
       "updated": "2026-11-14",
       "release": "v1.0.5 (2026-11-14)",
-      "note": "GPL-2.0. The Windows x64 zip is the tested distribution.",
+      "note": "GPL-2.0. Windows (tested), macOS and Linux.",
       "links": [
         {
           "label": "Listing",
@@ -316,7 +324,7 @@
       "state": "Maintained",
       "updated": "2026-11-16",
       "release": "v1.0.4 (2026-11-16)",
-      "note": "GPL-2.0. Checked on real hardware only with Windows and OBS Studio 33.0.1.",
+      "note": "GPL-2.0. Windows (tested), macOS and Linux.",
       "links": [
         {
           "label": "Listing",
@@ -391,17 +399,17 @@
         "simplicity",
         "verifiable"
       ],
-      "summary": "An OBS Studio dock plugin where users ask an AI assistant to diagnose streaming problems and apply approved fixes.",
-      "what": "A chat dock that reads OBS state and the last 300 log lines, searches the web and explains causes. Settings changes and added filters or sources apply only after approval. It uses the user's own OpenAI API key.",
-      "why": "Streamers often cannot put the cause of problems such as nothing showing up or no sound into words. The plugin helps them reach the cause through conversation.",
-      "forWhom": "Streamers who hit OBS problems and cannot describe the cause.",
+      "summary": "An OBS Studio dock that diagnoses stream issues and automates tasks you approve.",
+      "what": "The assistant checks OBS logs and settings, searches the web and proposes fixes. You can approve actions such as muting a mic on a scene change. Requires your own OpenAI API key.",
+      "why": "A blank screen or silent mic can have several causes. The assistant helps narrow them down.",
+      "forWhom": "Streamers who want help troubleshooting or automating OBS.",
       "learned": [
         "At low reasoning effort, one model explained all 7 test scenarios correctly, like medium effort, with a median response about 1.3 seconds shorter (4,150 ms against 5,493 ms).",
         "The web search tool alone added 4,436 input tokens to every request. Search-related costs were 63% to 79% of cost in the three configurations that searched."
       ],
       "state": "Maintained",
-      "updated": "2026-11-19",
-      "release": "v1.0.5 (2026-11-19)",
+      "updated": "2026-12-22",
+      "release": "v1.1.1 (2026-12-22)",
       "note": "GPL-2.0. Windows x64 only.",
       "links": [
         {
@@ -450,7 +458,7 @@
       ],
       "state": "Maintained",
       "updated": "2026-12-22",
-      "release": "v3.5.1 (2026-12-22)",
+      "release": "v3.5.2 (2026-12-22)",
       "note": "If you used the previous repository, clone claude-code-iroha and follow the migration steps in the README. The two repositories have separate Git histories.",
       "links": [
         {
@@ -497,10 +505,10 @@
         "verifiable",
         "lightweight"
       ],
-      "summary": "Seven on-demand skills that teach AI coding agents common team habits, such as decision records and independent review.",
-      "what": "Seven SKILL.md files, one per failure, such as a suggestion becoming a decision, stale notes and self-approved plans. The skills ask agents to read and write Markdown files in the repository. The pack has no scripts or hooks.",
-      "why": "Agents fail the way human teams do. Teams found fixes long ago, so the pack teaches agents those habits.",
-      "forWhom": "Developers and small teams who work with Claude Code, Codex or a similar agent in one repository across many sessions.",
+      "summary": "Seven skills help coding agents record decisions, prioritize tasks and review plans.",
+      "what": "The skills keep project notes in Markdown. On Agensi, run start-here once per project to tell agents when to use each skill.",
+      "why": "Decisions can get lost when a new session starts.",
+      "forWhom": "Developers who use coding agents across sessions.",
       "learned": [
         "Agents load skills while they orient themselves, before the first edit, so situations that arise mid-task were often missed.",
         "An agent told to work in another language translated and shortened the start-here table, and the reworded table was untested."
@@ -513,6 +521,10 @@
         {
           "label": "Source",
           "url": "https://github.com/AllegroMoltoV/team-habits-for-coding-agents"
+        },
+        {
+          "label": "Agensi",
+          "url": "https://www.agensi.io/skills/team-habits-for-coding-agents"
         }
       ],
       "articles": [
@@ -553,6 +565,10 @@
         {
           "label": "Worked example",
           "url": "https://github.com/AllegroMoltoV/technical-blog-writing/blob/main/skills/technical-blog-writing/references/example.md"
+        },
+        {
+          "label": "Agensi",
+          "url": "https://www.agensi.io/skills/evidence-based-technical-blog-writing"
         }
       ],
       "articles": []
@@ -585,6 +601,10 @@
         {
           "label": "Worked example",
           "url": "https://github.com/AllegroMoltoV/project-planning/blob/main/skills/project-planning/references/example.md"
+        },
+        {
+          "label": "Agensi",
+          "url": "https://www.agensi.io/skills/implementation-planning-with-independent-review"
         }
       ],
       "articles": []
@@ -627,19 +647,17 @@
       "questions": [
         "simplicity"
       ],
-      "summary": "A web text editor for fiction writers that saves manuscript history to a GitHub repository and hides Git commands behind plain actions.",
-      "what": "A web app for PC and smartphone. Writers edit manuscripts offline and reflect them to a GitHub repository with one action, so Git keeps the change history. Fetching the latest version is a separate action. The Pro plan adds backup and is for CREATIA subscribers who apply for it. The service shows no ads and no tracking, and its interface is in Japanese.",
-      "why": "Git is useful but hard for people who do not use it daily. The author wanted such people to get change history and restore without learning git add, git commit and git push.",
-      "forWhom": "People who write fiction and want change history without learning Git.",
+      "summary": "A web editor for fiction writers that tracks drafts in GitHub without Git commands.",
+      "what": "On PC or Android, sign in online. If you lose the connection, keep the editor open to save locally. Reconnect to send or fetch changes. Pro adds backups for eligible CREATIA members who apply.",
+      "why": "Writers can review and restore drafts without learning Git.",
+      "forWhom": "Fiction writers who work across devices.",
       "learned": [
-        "The author did not turn Git commands into buttons. One action, reflect changes, replaces add, commit and push. Fetching stays separate, because a single sync button would not tell users which way the data moves.",
-        "In a recent overhaul the author listed small annoyances found by using the app daily, such as flicker and inconsistent menu places, and fixed them instead of adding features.",
-        "The article says recovery after an offline restart or a failed reflect remains to be worked on."
+        "Separate buttons for sending and fetching changes make the direction of each transfer clear."
       ],
       "state": "Maintained",
-      "updated": "2026-12-10",
+      "updated": "2026-12-22",
       "release": "none (web service)",
-      "note": "The source code is private. This page uses only the public service page, checked on 2026-12-10, and the author's article of 2026-10-24. The article is Japanese.",
+      "note": "Private source code. Japanese interface. No ads or tracking.",
       "links": [
         {
           "label": "Service (Japanese)",
