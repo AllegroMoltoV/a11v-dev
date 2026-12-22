@@ -527,6 +527,69 @@
       ]
     },
     {
+      "slug": "technical-blog-writing",
+      "name": "Evidence-Based Technical Blog Writing",
+      "group": "product",
+      "questions": [
+        "verifiable"
+      ],
+      "summary": "A writing skill that checks a technical post’s claims against logs, code and experiments.",
+      "what": "The skill helps an author plan, draft and revise a post around a decision the reader needs to make. It checks comparisons for missing controls and revisits the headline, examples and conclusion when new evidence changes the finding.",
+      "why": "A build that takes 11 seconds instead of 42 makes a tempting headline. If both the cache setting and the worker’s starting state changed, the timings alone cannot tell us how much the cache helped.",
+      "forWhom": "Engineers who use Codex or Claude Code to turn measurements and debugging notes into articles other developers can check.",
+      "learned": [
+        "In the worked example, a warm worker finishes in 11 seconds with the cache on and with it off. The next useful test is to repeat both settings on cold and warm workers.",
+        "When a comparison leaves the cause open, a headline can still tell readers how to test it."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-22",
+      "release": "v1.0.0 (2026-12-22)",
+      "note": "",
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/technical-blog-writing"
+        },
+        {
+          "label": "Worked example",
+          "url": "https://github.com/AllegroMoltoV/technical-blog-writing/blob/main/skills/technical-blog-writing/references/example.md"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "project-planning",
+      "name": "Implementation Planning with Independent Review",
+      "group": "product",
+      "questions": [
+        "verifiable",
+        "sustainable"
+      ],
+      "summary": "A planning skill that records decisions, checks and review findings so another session can resume the work.",
+      "what": "The skill connects each requirement to an action and an expected result. It asks an independent reviewer to challenge the plan once per objective, records unresolved risks and waits for approval before implementation.",
+      "why": "A request to export filtered orders leaves a choice between the current page and all matching pages. That choice changes the query, the download size and the tests.",
+      "forWhom": "Developers who use Codex or Claude Code to plan changes that span sessions or need a separate review.",
+      "learned": [
+        "In the CSV example, a matching order that the user cannot access tests a different rule from an order excluded by the filter.",
+        "A self-review can flag risks while an independent review is still pending. Recording the distinction helps the next session resume at the right step."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-22",
+      "release": "v1.0.0 (2026-12-22)",
+      "note": "",
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/project-planning"
+        },
+        {
+          "label": "Worked example",
+          "url": "https://github.com/AllegroMoltoV/project-planning/blob/main/skills/project-planning/references/example.md"
+        }
+      ],
+      "articles": []
+    },
+    {
       "slug": "image-degradation",
       "name": "Image Degradation",
       "group": "product",
