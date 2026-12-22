@@ -434,14 +434,14 @@
     },
     {
       "slug": "my-claude-code-rules",
-      "name": "my-claude-code-rules",
+      "name": "claude-code-iroha",
       "group": "product",
       "questions": [
         "verifiable",
         "sustainable"
       ],
       "summary": "Rules, skills and setup scripts for keeping Claude Code sessions consistent across projects.",
-      "what": "Six rule files cover research and verification, communication, operations, wording, record keeping and Markdown formatting. Five skills guide project planning, Beads setup, project setup, software testing and technical blogging.",
+      "what": "Six rule files cover research and verification, communication, operations, wording, record keeping and Markdown formatting. Six skills cover project planning, Beads setup, project setup, GitHub issue management, software testing and technical blogging.",
       "why": "A long coding session can outlast the conversation that established its ground rules. Claude Code reloads the core rules after context compaction and loads the Markdown rules when it works on Markdown files.",
       "forWhom": "Developers who use Claude Code across projects and want to maintain their working agreements in one repository.",
       "learned": [
@@ -449,17 +449,17 @@
         "Limit automated checks to the files they apply to. The Markdown hook checks Japanese word choice and kana usage only in blog drafts under .appendix/BLOGS/ named *-draft.md."
       ],
       "state": "Maintained",
-      "updated": "2026-12-20",
-      "release": "v3.4.0 (2026-12-20)",
-      "note": "",
+      "updated": "2026-12-22",
+      "release": "v3.5.1 (2026-12-22)",
+      "note": "If you used the previous repository, clone claude-code-iroha and follow the migration steps in the README. The two repositories have separate Git histories.",
       "links": [
         {
           "label": "Source",
-          "url": "https://github.com/AllegroMoltoV/my-claude-code-rules"
+          "url": "https://github.com/AllegroMoltoV/claude-code-iroha"
         },
         {
           "label": "Releases",
-          "url": "https://github.com/AllegroMoltoV/my-claude-code-rules/releases"
+          "url": "https://github.com/AllegroMoltoV/claude-code-iroha/releases"
         }
       ],
       "articles": [
