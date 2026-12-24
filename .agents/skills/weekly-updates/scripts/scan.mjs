@@ -9,9 +9,11 @@ import { history, deployment, delivery } from './delivery.mjs'
 const run = promisify(execFile)
 const owner = 'AllegroMoltoV'
 const read = p => JSON.parse(readFileSync(p, 'utf8'))
-async function gh(...args) {
+const gh=(...args)=>request(null,...args)
+async function request(app,...args) {
+  const env=app ? {...process.env,GH_TOKEN:await app.token()} : process.env
   const { stdout, stderr } = await run('gh', ['api', '--hostname', 'github.com', ...args],
-    { timeout: 60000, maxBuffer: 12 * 1024 * 1024, windowsHide: true })
+    { env, timeout: 60000, maxBuffer: 12 * 1024 * 1024, windowsHide: true })
   if (stderr.trim()) throw Error('GitHub CLI warning')
   const data = JSON.parse(stdout)
   if (data.errors) throw Error('GitHub API error')
@@ -52,6 +54,44 @@ export function inventory(current, registry) {
   for (const id of missing) issues.push('missing:' + id)
   const excluded = current.filter(x=>known.get(x.id)?.status==='ended').map(x=>x.id)
   return { repos, issues, missing, excluded }
+}
+
+// Only monitoring can discover targets. Never feed discovered IDs into write approval.
+export function monitorScope(current,registry,previous) {
+  const known=uniqueBy(registry.repos,'id')
+  const live=uniqueBy(current,'id')
+  const seen=uniqueBy(previous?.scope ?? previous?.repos ?? [],'id')
+  const repos=[], issues=[], audit=[], missing=[], scope=[]
+  const excluded=new Set(registry.repos.filter(x=>x.status==='ended').map(x=>x.id))
+  for(const id of new Set([...known.keys(),...seen.keys(),...live.keys()])) {
+    const decision=known.get(id), old=seen.get(id), repo=live.get(id)
+    if(excluded.has(id)) continue
+    if(!repo) {
+      missing.push(id)
+      issues.push('missing:'+id)
+      scope.push({id,held:true,decision:old?.decision??decision?.revision})
+      continue
+    }
+    if(['private','archived','fork'].some(k=>typeof repo[k]!=='boolean') ||
+       !/^[\w.-]+$/.test(repo.slug)) throw Error('Invalid repository identity')
+    const {slug,archived,fork}=repo
+    const item={id,slug,archived,fork,private:repo.private,decision:decision?.revision}
+    scope.push(item)
+    if(archived) { excluded.add(id); continue }
+    const changed=decision && (decision.status!=='active'||decision.private!==repo.private||
+      decision.fork!==fork||decision.archived!==false)
+    const confirmed=decision && Number.isSafeInteger(decision.revision) && decision.revision>(old?.decision??0)
+    if(changed || (!decision && repo.private) ||
+       (old && !confirmed && (old.held||old.archived||old.private!==repo.private||old.fork!==fork))) {
+      item.held=true
+      audit.push('review:'+id)
+      continue
+    }
+    if(!decision) audit.push('new:'+id)
+    else if(decision.slug!==slug) audit.push('rename:'+id+':'+slug)
+    repos.push({...repo,observe:true})
+  }
+  return {repos,issues,audit,missing,scope,excluded:[...excluded]}
 }
 
 async function listOwned() {
@@ -114,7 +154,7 @@ export function decide(repo, pr) {
   return { decision: reasons.length ? 'hold' : 'manual-review', reasons }
 }
 
-async function inspect(entry, previous, monitor, flags) {
+async function inspect(entry, previous, monitor, flags, gh) {
   const r = { ...entry, errors: [] }
   const root = 'repos/' + owner + '/' + r.slug
   async function attempt(label, fn) {
@@ -126,8 +166,8 @@ async function inspect(entry, previous, monitor, flags) {
     }
   }
   const query = 'query($name:String!,$after:String){repository(owner:"AllegroMoltoV",name:$name){' +
-    'databaseId nameWithOwner isArchived isPrivate autoMergeAllowed defaultBranchRef{name target{oid}} ' +
-    (monitor ? '' : 'y:object(expression:"HEAD:.github/dependabot.yml"){...on Blob{byteSize}} yaml:object(expression:"HEAD:.github/dependabot.yaml"){...on Blob{byteSize}} ') +
+    'databaseId nameWithOwner isEmpty isFork isArchived isPrivate autoMergeAllowed defaultBranchRef{name target{oid}} ' +
+    'y:object(expression:"HEAD:.github/dependabot.yml"){...on Blob{oid}} yaml:object(expression:"HEAD:.github/dependabot.yaml"){...on Blob{oid}} ' +
     'pullRequests(first:25,states:OPEN,after:$after){pageInfo{endCursor hasNextPage} nodes{' +
     'number author{login} baseRefName baseRefOid headRefOid mergeable isDraft reviewDecision ' +
     'commits(last:1){nodes{commit{oid statusCheckRollup{contexts(first:100){totalCount nodes{' +
@@ -140,11 +180,13 @@ async function inspect(entry, previous, monitor, flags) {
       const args = ['graphql','-f','query='+query,'-f','name='+r.slug]
       if (after) args.push('-f','after='+after)
       const z = (await gh(...args)).data.repository
-      if (z.databaseId !== entry.id || z.isArchived !== entry.archived || z.isPrivate !== entry.private || z.nameWithOwner !== owner+'/'+r.slug || (r.sha && r.sha !== z.defaultBranchRef.target.oid))
+      if (z.databaseId !== entry.id || z.isFork !== entry.fork || z.isArchived !== entry.archived || z.isPrivate !== entry.private || z.nameWithOwner !== owner+'/'+r.slug || (r.sha && r.sha !== z.defaultBranchRef.target.oid))
         throw Error('repository changed')
+      if(z.isEmpty && !z.defaultBranchRef) { r.empty=true; return [] }
       Object.assign(r, { id:z.databaseId, private:z.isPrivate, archived:z.isArchived,
         branch:z.defaultBranchRef.name, sha:z.defaultBranchRef.target.oid,
-        autoMerge:z.autoMergeAllowed, config:monitor ? undefined : !!(z.y || z.yaml) })
+        autoMerge:z.autoMergeAllowed, config:!!(z.y || z.yaml),
+        configOid:[z.y?.oid??'-',z.yaml?.oid??'-'].join(':') })
       for (const p of z.pullRequests.nodes) {
         if (!p.author) throw Error('missing author')
         if (p.author.login !== 'dependabot') continue
@@ -166,12 +208,12 @@ async function inspect(entry, previous, monitor, flags) {
     uniqueBy(out,"number")
     return out
   })
+  if(r.empty || !r.sha) return {...r,prs:null,alerts:null,lastSuccess:previous?.lastSuccess??{}}
   const time = new Date().toISOString()
   record(r,previous,'prs',prs,time)
   const enabled = r.archived ? null : await attempt('alert-state', async ()=>{
     if (flags) {
-      if (typeof flags[r.id] !== 'boolean') throw Error('Missing PC alert setting')
-      return flags[r.id]
+      return flags[r.id] ?? null
     }
     const query = 'query($name:String!){repository(owner:"AllegroMoltoV",name:$name){databaseId hasVulnerabilityAlertsEnabled}}'
     const z = (await gh('graphql','-f','query='+query,'-f','name='+r.slug)).data.repository
@@ -179,12 +221,25 @@ async function inspect(entry, previous, monitor, flags) {
     return z.hasVulnerabilityAlertsEnabled
   })
   r.alertsEnabled = enabled
-  const alerts = enabled === false || r.archived ? null : await attempt('alerts',async ()=>{
-    const values = await openAlerts(root,r.id)
+  let disabled=false
+  const alerts = (!flags && enabled === false) || r.archived ? null : await attempt('alerts',async ()=>{
+    let values
+    try {
+      values=await openAlerts(root,r.id,gh)
+    } catch(e) {
+      // A generic 403 may also mean lost permissions or rate limiting.
+      if(!flags || e.stderr?.trim()!=='gh: Dependabot alerts are disabled for this repository. (HTTP 403)') throw e
+      values=null
+    }
     const identity = await gh(root,'--jq','{id:.id,name:.full_name}')
     if (identity.id !== entry.id || identity.name !== owner+'/'+entry.slug) throw Error('Repository changed')
+    disabled=values===null
     return values
   })
+  if(flags) {
+    r.alertsEnabled=disabled ? false : alerts===null ? null : true
+    r.lastAuditedEnabled=enabled
+  }
   record(r,previous,'alerts',alerts,new Date().toISOString())
   if (monitor || r.archived) return r
   r.fixes = await attempt('fixes', () => gh(root+'/automated-security-fixes'))
@@ -203,12 +258,13 @@ async function inspect(entry, previous, monitor, flags) {
   return r
 }
 
-export async function collect(entry,previous,monitor,evidence,flags) {
+export async function collect(entry,previous,monitor,evidence,flags,api=gh) {
   const start = new Date().toISOString()
-  const r = await inspect(entry,previous,monitor,flags)
+  const r = await inspect(entry,previous,monitor,flags,api)
+  if (!r.sha) return r
   for (const [field,fetch] of [['merged',history],['deployment',(repo,_,api)=>deployment(repo,api)]]) {
     let value=null
-    try { value=await fetch(r,previous,gh,start,evidence) }
+    try { value=await fetch(r,previous,api,start,evidence) }
     catch { r.errors.push(field+':unavailable'); if (!flags) console.error(r.slug,field,'unavailable') }
     record(r,previous,field,value,start)
   }
@@ -248,27 +304,46 @@ export function incomplete(snapshot) {
   return snapshot.issues.length > 0 || snapshot.repos.some(r=>r.errors.length)
 }
 
-export async function scan({registry,evidence,previous,mode,flags}) {
+export async function scan({registry,evidence,previous,mode,flags,app,checks={},list=listOwned,api}) {
   const monitor=mode==='monitor'
-  if (flags && !monitor) throw Error('PC settings require monitor mode')
+  if ((flags || app) && !monitor) throw Error('PC settings require monitor mode')
   if (previous && previous.mode!==mode) throw Error('Snapshot mode mismatch')
   const prior=uniqueBy(previous?.repos ?? [],'id')
-  const current=await listOwned()
-  // A scoped token is not expected to enumerate retired private repositories.
-  const retired=new Set(registry.repos.filter(x=>x.status==='ended').map(x=>x.id))
-  const {repos,...rest} = flags
-    ? inventory(current.filter(x=>!retired.has(x.id)), {repos:registry.repos.filter(x=>x.status!=='ended'),approved:[]})
-    : inventory(current, registry)
-  if (flags) rest.excluded=[...retired]
-  if (monitor) for (const repo of repos) repo.observe = true
+  for(const [key,lastSuccess] of Object.entries(previous?.checkpoints??{})) {
+    const id=Number(key)
+    if(!prior.has(id)) prior.set(id,{id,lastSuccess})
+  }
+  const current=await (app ? app.listOwned() : list())
+  const call=api ?? (app ? (...args)=>request(app,...args) : gh)
+  const {repos,...rest}=monitor ? monitorScope(current,registry,previous) : inventory(current,registry)
   const result = {mode,started:new Date().toISOString(), ...rest, repos:[]}
   for (let i=0;i<repos.length;i+=3) {
     const batch = repos.slice(i,i+3)
-    result.repos.push(...await Promise.all(batch.map(e=>collect(e,prior.get(e.id),monitor,evidence,flags))))
+    const rows=await Promise.all(batch.map(e=>collect(e,prior.get(e.id),monitor,evidence,app?flags??{}:undefined,call)))
+    for (const row of rows) {
+      if (monitor) {
+        const check=checks[row.id]
+        if(row.empty) {
+          result.audit.push('empty:'+row.id)
+          continue
+        }
+        if(row.configOid && check && check.configOid!==row.configOid)
+          result.audit.push('config:'+row.id+':'+row.configOid)
+        if(row.alertsEnabled!==true || (check && flags?.[row.id]===false)) result.audit.push('alerts:'+row.id)
+      }
+      result.repos.push(row)
+    }
   }
-  // Do not lose the last observation when a credential loses access to a repository.
-  for (const id of rest.missing) if (registry.repos.some(x=>x.id===id && x.status==='active')) result.repos.push({id,observe:true,errors:['missing'],prs:null,alerts:null,
-    lastSuccess:prior.get(id)?.lastSuccess ?? {}})
+  if(monitor) {
+    // Retain per-field checkpoints across absence or quarantine without collecting details.
+    const checkpoints={}
+    const observed=new Set(result.repos.map(r=>r.id))
+    for(const {id} of rest.scope.filter(x=>!x.archived&&!observed.has(x.id))) {
+      const last=prior.get(id)?.lastSuccess
+      if(last) checkpoints[id]=last
+    }
+    result.checkpoints=checkpoints
+  }
   return result
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main()

@@ -47,12 +47,22 @@ export async function deployment(repo,request) {
   const q=`query($name:String!){repository(owner:"AllegroMoltoV",name:$name){
     databaseId latestRelease{tagName publishedAt}
     deployments(first:3,orderBy:{field:CREATED_AT,direction:DESC}){
-      nodes{environment commitOid latestStatus{state}}
+      nodes{environment commitOid createdAt latestStatus{state createdAt}}
     }
   }}`
   const r=(await request('graphql','-f','query='+q,'-f','name='+repo.slug)).data.repository
   if(r.databaseId!==repo.id) throw Error('Deployment identity changed')
   return {release:r.latestRelease, recent:r.deployments.nodes}
+}
+
+function superseded(repo,t) {
+  if(t.result==='unaffected') return false
+  if(repo.deployment===null) return true
+  const checked=Date.parse(t.checkedAt)
+  const {recent=[],release}=repo.deployment??{}
+  if(Date.parse(release?.publishedAt)>checked) return true
+  // A deployment is not proof of health. Later activity requires a fresh check.
+  return recent.some(d=>Date.parse(d.createdAt)>checked || Date.parse(d.latestStatus?.createdAt)>checked)
 }
 
 export function delivery(repo, evidence) {
@@ -66,7 +76,7 @@ export function delivery(repo, evidence) {
       return {...pr,status:'unknown'}
     const checked=Array.isArray(row.expected) && row.expected.length===targets.length &&
       new Set(row.expected).size===targets.length && row.expected.every(name=>targets.some(t=>t.target===name)) &&
-      targets.every(t=>t.target?.trim() && t.proof?.trim() &&
+      targets.every(t=>t.target?.trim() && t.proof?.trim() && !superseded(repo,t) &&
       Date.parse(t.checkedAt)>=Date.parse(pr.mergedAt) && Date.parse(t.checkedAt)<=Date.now() &&
       ['verified','unaffected'].includes(t.result))
     return {...pr,targets,status:checked?'reviewed':'pending'}

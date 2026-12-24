@@ -33,15 +33,15 @@ test('failed polling preserves the last successful snapshot and sends one failur
   assert.equal(summary(again).unsent[0].kind,'failure')
 })
 
-test('expired PC evidence cannot certify delivery',async()=>{
+test('elapsed time alone cannot invalidate delivery evidence',async()=>{
   let input
   const late=await poll(config,null,'2026-12-31T00:00:00Z',async x=>{
     input=x
     return structuredClone(seed)
   })
-  assert.deepEqual(input.evidence[0].targets,[])
-  assert.equal(late.success,null)
-  assert.deepEqual(late.snapshot.issues,['pc-sync-expired'])
+  assert.deepEqual(input.evidence,config.evidence)
+  assert.equal(late.success,late.attempt)
+  assert.deepEqual(late.snapshot.issues,[])
 })
 
 test('reserve before sending, confirm Discord receipt, omit message contents from status',async()=>{

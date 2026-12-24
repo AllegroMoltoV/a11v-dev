@@ -1,26 +1,35 @@
 # 日次巡回の運用
 
-PC が全所有リポジトリを確認し、Pi が継続分だけを読み取る。変更・マージ・配備は PC での個別承認後に行う。Pi に PC の GitHub 資格情報や管理権限を渡さない。
+この手順はGitHub App版を対象とする。切り替えまで稼働中の版の同期手順を維持する。新旧で状態ファイルや送信先を共有したまま並行実行しない。
 
-## PC からの同期
+## Piの専用環境
 
-1. ルートで `node .agents/skills/weekly-updates/scripts/scan.mjs --monitor` を実行する。標準出力と標準エラーを Git 管理外に分けて保存する。終了値 0、所有一覧と台帳の一致を確認する。保護ルールと設定の詳細には通常の PC 巡回を使う。
-2. `node .agents/skills/weekly-updates/scripts/daily.mjs --export CURRENT [INITIAL]` の CURRENT に最新の監視結果を渡す。初回の INITIAL に既知の通知を照合した移行時の監視結果を指定する。省略時は CURRENT が初回の比較元になる。初回に取得できなかった通知は、有効化時に PC で個別確認する。
-3. 標準出力の JSON を承認済みの SSH 接続で Pi の `/etc/weekly-updates/input.json` に同期する。転送完了後に所有者 root、グループ weekly-updates、権限 0640 で切り替える。通知本文と異なり、このファイルは非公開の名前や状態を含む。端末に表示せず Git 管理外に置く。
-4. 台帳・通知設定・配備記録を更新したら再同期する。通常も週次巡回で同期する。PC の観測から 7 日以上経過すると、Pi は手動配備の証拠を未確認として扱い、同期の遅れを報告する。起点より古い観測を再適用しない。
+- 読み取り専用のGitHub Appを本人所有の全リポジトリに限定する。インストールの所有者、対象範囲、付与権限と全ページを照合する。管理権限やPCのトークンをPiに与えない。
+- 固定版のNode.js、GitHub CLIと同一コミットの `scripts/` を `/opt/weekly-updates/current` に配置する。実行ユーザーweekly-updatesにコードと入力の書き込みを許可しない。信頼していないPRを実行しない。
+- `/etc/weekly-updates/app.json` に `clientId` と `installationId` を保存する。秘密鍵をsystemdの暗号化資格情報 `app-key.cred` として渡す。発行した短期トークンをプロセス内だけで使用する。鍵の内容を引数やログに残さない。
+- `systemd/weekly-updates.service` と `weekly-updates.timer` で毎日7時15分JSTに実行する。停止中に過ぎた予定を復帰後に処理する。送信元を1つに限定し、送信先の承認と試験到達の確認後にだけ `discord.cred` と `systemd/discord.conf` を使う。
 
-## Pi の専用環境
+## 対象と監査
 
-- `/opt/weekly-updates/current` 配下に固定版の `bin/node`、`bin/gh` と `scripts/` の daily・scan・delivery・notify・outbox の各 mjs を配置する。専用ユーザー weekly-updates にコードと入力の書き込みを許可しない。サービス用の依存に PR のコードを組み込まない。
-- `systemd/weekly-updates.service` と `systemd/weekly-updates.timer` を使う。初回は手動でサービスを実行し、PC の継続 ID・PR・通知・反映先と照合する。照合後にタイマーを有効にする。毎日日本時間 7 時 15 分に起動し、停止中に予定時刻を過ぎた場合は復帰後に実行する。
-- GitHub 専用の読み取り資格を systemd の暗号化資格情報 `/etc/weekly-updates/github.cred` で渡す。権限不足を管理者権限で補わない。通知有効状態は PC の照合結果を使う。確認できない項目を 0 件として扱わない。
-- Discord 送信は既定で無効。閲覧制限のある送信先と試験送信の承認後、送信待ちを確認してから専用の `discord.cred` とサービスのドロップイン `systemd/discord.conf` を追加する。秘密をコマンド引数やファイルの平文、ログに残さない。
+終了指定とアーカイブを除外する。新規公開分と公開フォークを読み取り専用で追加する。空の対象を初回コミットまで保留する。新規非公開分の詳細取得を保守指定まで保留する。名前が変わってもIDで追跡し、書き込み承認を拡張しない。移管、権限喪失、公開範囲の変更、アーカイブ解除後の再開には再照合が必要になる。本人の指定と現在のID・属性を照合し、台帳の該当行の `revision` を正の整数で増やす。
 
-## 状態の確認と復旧
+Piで設定ファイルの変更と取得漏れを検出する。PCの設定監査で管理項目を確認する。入力の `checks` に対象別の観測時刻と設定ファイルのIDを保存する。管理設定の変更をすべて日次検知できる保証はない。GitHub外の配備変更もPCで再確認し、反映記録を更新する。
+
+## PCから変更分を送る
+
+以下のコマンドをリポジトリのルートで実行する。SCRIPTは `.agents/skills/weekly-updates/scripts/daily.mjs` を表す。CURRENTは直近の `scan.mjs --monitor` の結果、BASEはPiに渡した入力の控えを指す。すべてGit管理外で保管し、内容を端末に表示しない。
+
+1. 初回に対象とアラートをPCで確認する。`node SCRIPT --export CURRENT [INITIAL]` の標準出力をBASEに保存する。INITIALには既知の通知と照合した初回の観測を指定する。省略時の基準はCURRENTとなる。承認済みのSSHでPiの `/etc/weekly-updates/input.json` に同一内容を渡す。所有者root、グループweekly-updates、権限0640で配置する。移行時に既存のキューと最終成功記録を保持する。
+2. 保守指定、設定、配備記録を変更したときに `node SCRIPT --stage BASE CURRENT [ID ...]` を実行する。IDを指定すると該当分だけを更新できる。無関係な対象が欠測した場合にも使える。差分があればBASEの隣に拡張子 `.pending` のファイルができる。変更のない週の同期は不要。
+3. 承認済みのSSH経由で差分をPiの `bin/node scripts/daily.mjs --apply` の標準入力に渡す。root所有の入力を更新するため管理者として固定版を実行する。返されたハッシュ値をRECEIPTとし、PCで `node SCRIPT --ack BASE RECEIPT` を実行する。一致したときだけ控えを更新する。
+4. 応答を取得できなかった場合、同じ差分を再送する。版の競合やロックが残る場合、入力と処理状態を確認し、未送信分を上書きしない。
+
+## 障害対応
 
 承認済みの接続で `/var/lib/weekly-updates/state.json` の要約を参照する。Pi 上で STATE_DIRECTORY をこのディレクトリに設定し、専用ユーザーで `bin/node scripts/daily.mjs --status` を実行する。PC の記録と source、直近の起動 attempt、最終成功 success、未送信 unsent を比較する。次の予定を過ぎて起動記録がない場合はタイマーとサービスの状態を確認する。
 
-- 新規の Critical・High と重大度上昇、取得障害は日次検知時に送る。更新 PR と反映待ちの変化は基準日から日本時間で 7 日ごとにまとめる。同じ状態が続く間は再通知しない。
+- 新規のCritical・High、重大度の上昇、監査待ち、障害と復旧を通知する。週報は基準日から日本時間で7日ごとに送る。変更がない週も対象とし、GitHubの全件取得失敗時に欠測を示す。Pi停止、資格情報の復号失敗による起動不能、Discord不通では送信できない。週報が届かなければPCで確認する。
 - 取得失敗でも直近の正常な項目を維持する。初回は移行時の通知と比較し、マージ履歴を全ページ取得する。以後は対象別に最後の取得成功時点から再開する。
 - pending は送信待ち。429 の retryAt 以降の巡回で再試行する。sending のまま中断した項目や uncertain はチャンネルの到達状況を照合する。rejected は資格と送信先を確認する。重複を避けるため、一律再送や状態ファイルの削除を行わない。
 - 同居サービスへの影響があれば専用タイマーだけを止め、PC で直接巡回する。復旧時に前回の取得結果と未送信を保存する。
+- 切り戻す場合、送信を止めて直近の送信済み記録を照合する。旧資格の有効期限と対象を確認し、旧版で最新の台帳・反映証拠を再出力する。復元できない場合はPC単独の巡回に切り替える。
