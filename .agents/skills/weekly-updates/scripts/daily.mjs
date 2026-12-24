@@ -77,7 +77,8 @@ export function summary(state) {
     issues:state.unavailable?null:snapshot?.issues.length??null,
     unavailable:!!state.unavailable,audit:snapshot?.audit?.length??null,
     failed:snapshot?.repos.filter(r=>r.errors.length).length??null,
-    unsent:notifications.queue.map(({id,kind,status,createdAt,retryAt})=>({id,kind,status,createdAt,retryAt}))}
+    unsent:notifications.queue.map(({id,kind,status,createdAt,retryAt,sent,pages})=>
+      ({id,kind,status,createdAt,retryAt,sent:sent??0,total:pages?.length??1}))}
 }
 
 // A quarantined repository must not prevent unrelated evidence from reaching the Pi.
