@@ -505,26 +505,38 @@
         "verifiable",
         "lightweight"
       ],
-      "summary": "Seven skills help coding agents record decisions, prioritize tasks and review plans.",
-      "what": "The skills keep project notes in Markdown. On Agensi, run start-here once per project to tell agents when to use each skill.",
-      "why": "Decisions can get lost when a new session starts.",
+      "summary": "Five free Agensi packs help coding agents use consistent terms, track decisions and resume work.",
+      "what": "Pick a pack below and ask your agent to run its start-here skill once per project. For example, the decisions pack records who will review a trial limit and when.",
+      "why": "A trial limit can become a permanent requirement when the next session sees the number but misses the reason for it.",
       "forWhom": "Developers who use coding agents across sessions.",
       "learned": [
-        "Agents load skills while they orient themselves, before the first edit, so situations that arise mid-task were often missed.",
-        "An agent told to work in another language translated and shortened the start-here table, and the reworded table was untested."
+        "A button label and an error message need the same user-facing term. One glossary keeps both in sync.",
+        "A handoff works better when it names the next decision and the event that triggers it."
       ],
       "state": "Maintained",
-      "updated": "2026-11-02",
-      "release": "v1.3 (2026-11-02)",
-      "note": "",
+      "updated": "2026-12-24",
+      "release": "v1.0 (2026-12-24)",
+      "note": "Moving from the original pack? Run start-here for each pack you use. Check each replacement before removing the old entry. Keep any local plan-review instructions. The five packs do not include standalone plan review.",
       "links": [
         {
-          "label": "Source",
-          "url": "https://github.com/AllegroMoltoV/team-habits-for-coding-agents"
+          "label": "Terminology and docs",
+          "url": "https://www.agensi.io/skills/product-terminology-and-documentation"
         },
         {
-          "label": "Agensi",
-          "url": "https://www.agensi.io/skills/team-habits-for-coding-agents"
+          "label": "Decisions",
+          "url": "https://www.agensi.io/skills/requirements-and-decision-records"
+        },
+        {
+          "label": "Priorities",
+          "url": "https://www.agensi.io/skills/prioritize-work-by-impact-and-dependencies"
+        },
+        {
+          "label": "Handoffs",
+          "url": "https://www.agensi.io/skills/project-records-and-session-handoffs"
+        },
+        {
+          "label": "Verification",
+          "url": "https://www.agensi.io/skills/verify-automation-in-operation"
         }
       ],
       "articles": [
