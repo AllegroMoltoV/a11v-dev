@@ -114,14 +114,14 @@ export function decide(repo, pr) {
   return { decision: reasons.length ? 'hold' : 'manual-review', reasons }
 }
 
-async function inspect(entry, previous, monitor) {
+async function inspect(entry, previous, monitor, flags) {
   const r = { ...entry, errors: [] }
   const root = 'repos/' + owner + '/' + r.slug
   async function attempt(label, fn) {
     try { return await fn() } catch (e) {
       const status = e.stderr?.match(/HTTP \d{3}/)?.[0] ?? 'unavailable'
       r.errors.push(label + ':' + status)
-      console.error(r.slug, label, status)
+      if (!flags) console.error(r.slug, label, status)
       return null
     }
   }
@@ -169,6 +169,10 @@ async function inspect(entry, previous, monitor) {
   const time = new Date().toISOString()
   record(r,previous,'prs',prs,time)
   const enabled = r.archived ? null : await attempt('alert-state', async ()=>{
+    if (flags) {
+      if (typeof flags[r.id] !== 'boolean') throw Error('Missing PC alert setting')
+      return flags[r.id]
+    }
     const query = 'query($name:String!){repository(owner:"AllegroMoltoV",name:$name){databaseId hasVulnerabilityAlertsEnabled}}'
     const z = (await gh('graphql','-f','query='+query,'-f','name='+r.slug)).data.repository
     if (z.databaseId !== r.id || typeof z.hasVulnerabilityAlertsEnabled !== 'boolean') throw Error('Unknown state')
@@ -199,13 +203,13 @@ async function inspect(entry, previous, monitor) {
   return r
 }
 
-export async function collect(entry,previous,monitor,evidence,request=gh) {
+export async function collect(entry,previous,monitor,evidence,flags) {
   const start = new Date().toISOString()
-  const r = await inspect(entry,previous,monitor)
+  const r = await inspect(entry,previous,monitor,flags)
   for (const [field,fetch] of [['merged',history],['deployment',(repo,_,api)=>deployment(repo,api)]]) {
     let value=null
-    try { value=await fetch(r,previous,request,start,evidence) }
-    catch { r.errors.push(field+':unavailable'); console.error(r.slug,field,'unavailable') }
+    try { value=await fetch(r,previous,gh,start,evidence) }
+    catch { r.errors.push(field+':unavailable'); if (!flags) console.error(r.slug,field,'unavailable') }
     record(r,previous,field,value,start)
   }
   r.delivery=delivery(r,evidence)
@@ -231,22 +235,40 @@ async function main() {
   const previous = args.length ? read(args[1]) : null
   const mode = monitor ? 'monitor' : 'review'
   if (previous && previous.mode !== mode) throw Error('Snapshot mode mismatch')
-  const prior = uniqueBy(previous?.repos ?? [],'id')
   const registry = read('.reports/weekly-owners.json')
   const file='.reports/weekly-delivery.json'
   const evidence=existsSync(file)?read(file):[]
   if (!Array.isArray(evidence)) throw Error('Invalid delivery records')
-  const {repos,...rest} = inventory(await listOwned(), registry)
+  const result = await scan({registry,evidence,previous,mode})
+  console.log(JSON.stringify(result,null,2))
+  if (incomplete(result)) process.exitCode=2
+}
+
+export function incomplete(snapshot) {
+  return snapshot.issues.length > 0 || snapshot.repos.some(r=>r.errors.length)
+}
+
+export async function scan({registry,evidence,previous,mode,flags}) {
+  const monitor=mode==='monitor'
+  if (flags && !monitor) throw Error('PC settings require monitor mode')
+  if (previous && previous.mode!==mode) throw Error('Snapshot mode mismatch')
+  const prior=uniqueBy(previous?.repos ?? [],'id')
+  const current=await listOwned()
+  // A scoped token is not expected to enumerate retired private repositories.
+  const retired=new Set(registry.repos.filter(x=>x.status==='ended').map(x=>x.id))
+  const {repos,...rest} = flags
+    ? inventory(current.filter(x=>!retired.has(x.id)), {repos:registry.repos.filter(x=>x.status!=='ended'),approved:[]})
+    : inventory(current, registry)
+  if (flags) rest.excluded=[...retired]
   if (monitor) for (const repo of repos) repo.observe = true
   const result = {mode,started:new Date().toISOString(), ...rest, repos:[]}
   for (let i=0;i<repos.length;i+=3) {
     const batch = repos.slice(i,i+3)
-    result.repos.push(...await Promise.all(batch.map(e=>collect(e,prior.get(e.id),monitor,evidence))))
+    result.repos.push(...await Promise.all(batch.map(e=>collect(e,prior.get(e.id),monitor,evidence,flags))))
   }
   // Do not lose the last observation when a credential loses access to a repository.
   for (const id of rest.missing) if (registry.repos.some(x=>x.id===id && x.status==='active')) result.repos.push({id,observe:true,errors:['missing'],prs:null,alerts:null,
     lastSuccess:prior.get(id)?.lastSuccess ?? {}})
-  console.log(JSON.stringify(result,null,2))
-  if (rest.issues.length || result.repos.some(r=>r.errors.length)) process.exitCode=2
+  return result
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main()

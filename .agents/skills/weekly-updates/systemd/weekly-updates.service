@@ -1,0 +1,32 @@
+[Unit]
+Description=Read dependency and deployment status
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=weekly-updates
+Group=weekly-updates
+WorkingDirectory=/opt/weekly-updates/current
+Environment=PATH=/opt/weekly-updates/current/bin:/usr/bin:/bin
+Environment=GH_PROMPT_DISABLED=1 GH_NO_UPDATE_NOTIFIER=1 GH_NO_EXTENSION_UPDATE_NOTIFIER=1
+Environment=GH_CONFIG_DIR=/run/weekly-updates
+LoadCredentialEncrypted=github:/etc/weekly-updates/github.cred
+StateDirectory=weekly-updates
+StateDirectoryMode=0700
+RuntimeDirectory=weekly-updates
+RuntimeDirectoryMode=0700
+ExecStart=/opt/weekly-updates/current/bin/node scripts/daily.mjs
+Nice=15
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LimitCORE=0
