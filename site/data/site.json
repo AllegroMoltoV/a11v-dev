@@ -505,8 +505,8 @@
         "verifiable",
         "lightweight"
       ],
-      "summary": "Five free Agensi packs help coding agents use consistent terms, track decisions and resume work.",
-      "what": "Pick a pack below and ask your agent to run its start-here skill once per project. For example, the decisions pack records who will review a trial limit and when.",
+      "summary": "Five free skill packs help coding agents use consistent terms, track decisions and resume work.",
+      "what": "Choose a pack below. For local use, follow its GitHub instructions and copy the skill folders into your project. For Agensi, connect your agent and run the selected pack’s start-here skill once per project.",
       "why": "A trial limit can become a permanent requirement when the next session sees the number but misses the reason for it.",
       "forWhom": "Developers who use coding agents across sessions.",
       "learned": [
@@ -516,26 +516,46 @@
       "state": "Maintained",
       "updated": "2026-12-24",
       "release": "v1.0 (2026-12-24)",
-      "note": "Moving from the original pack? Run start-here for each pack you use. Check each replacement before removing the old entry. Keep any local plan-review instructions. The five packs do not include standalone plan review.",
+      "note": "The original Team Habits pack is no longer available on Agensi. Remove calls to team-habits-for-coding-agents from your project instructions, including the old plan-refutation call. Keep your own review steps. Check that your agent loads each replacement in a new session. The five packs do not provide standalone plan review.",
       "links": [
         {
-          "label": "Terminology and docs",
+          "label": "Terminology and docs · GitHub",
+          "url": "https://github.com/AllegroMoltoV/product-terminology-and-documentation"
+        },
+        {
+          "label": "Terminology and docs · Agensi",
           "url": "https://www.agensi.io/skills/product-terminology-and-documentation"
         },
         {
-          "label": "Decisions",
+          "label": "Decisions · GitHub",
+          "url": "https://github.com/AllegroMoltoV/requirements-and-decision-records"
+        },
+        {
+          "label": "Decisions · Agensi",
           "url": "https://www.agensi.io/skills/requirements-and-decision-records"
         },
         {
-          "label": "Priorities",
+          "label": "Priorities · GitHub",
+          "url": "https://github.com/AllegroMoltoV/prioritize-work-by-impact-and-dependencies"
+        },
+        {
+          "label": "Priorities · Agensi",
           "url": "https://www.agensi.io/skills/prioritize-work-by-impact-and-dependencies"
         },
         {
-          "label": "Handoffs",
+          "label": "Handoffs · GitHub",
+          "url": "https://github.com/AllegroMoltoV/project-records-and-session-handoffs"
+        },
+        {
+          "label": "Handoffs · Agensi",
           "url": "https://www.agensi.io/skills/project-records-and-session-handoffs"
         },
         {
-          "label": "Verification",
+          "label": "Verification · GitHub",
+          "url": "https://github.com/AllegroMoltoV/verify-automation-in-operation"
+        },
+        {
+          "label": "Verification · Agensi",
           "url": "https://www.agensi.io/skills/verify-automation-in-operation"
         }
       ],
