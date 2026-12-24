@@ -1,0 +1,4 @@
+interface:
+  display_name: "Weekly Updates"
+  short_description: "Review Dependabot updates across a11v lab projects"
+  default_prompt: "Use $weekly-updates to review dependency updates across a11v lab."
