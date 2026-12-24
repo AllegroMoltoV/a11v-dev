@@ -34,13 +34,13 @@ function api(...args) {
 
 // Only the exact, separately approved head and base pair may be refreshed.
 export function refresh(slug, number, head, base, id) {
-  const registry = JSON.parse(readFileSync('.reports/weekly-owners.json','utf8'))
   if (!/^[A-Za-z0-9_][A-Za-z0-9._-]*$/.test(slug) ||
       !Number.isSafeInteger(number) || number < 1 || ![head,base].every(s=>/^[a-f0-9]{40}$/.test(s)))
     throw Error('invalid target')
   const dir = join(homedir(),'.a11vlab-weekly-updates')
   const path = 'repos/AllegroMoltoV/'+slug
   return guarded(dir,id,'refresh-'+number+'-'+head+'-'+base,()=>{
+    const registry = JSON.parse(readFileSync('.reports/weekly-owners.json','utf8'))
     const live = api(path)
     if (live.full_name !== 'AllegroMoltoV/'+slug || live.id !== id || live.default_branch !== 'main' ||
         !eligible({id,slug,private:live.private,archived:live.archived,fork:live.fork},registry))
