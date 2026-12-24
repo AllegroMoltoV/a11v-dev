@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily dependency report at 07:15 JST
+
+[Timer]
+OnCalendar=*-*-* 07:15:00 Asia/Tokyo
+Persistent=true
+
+[Install]
+WantedBy=timers.target
