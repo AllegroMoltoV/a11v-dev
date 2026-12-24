@@ -39,16 +39,31 @@ function pendingSignature(p) {
     (p.targets ?? []).map(t=>JSON.stringify([t.target,t.result])).sort()])
 }
 
-function observe(repo, r, urgent) {
+function link(id,slug,number) {
+  const pr=number!=null
+  if (pr && !/^[1-9]\d*$/.test(number)) throw Error('Invalid PR number')
+  if (typeof slug!=='string' || !/^[\w.-]{1,100}$/.test(slug) || /^\.{1,2}$/.test(slug))
+    return 'ID '+id+(pr?' #'+number:'')
+  const path=pr?'pull/'+number:'security/dependabot'
+  return '['+slug+(pr?' #'+number:'')+'](https://github.com/AllegroMoltoV/'+slug+'/'+path+')'
+}
+
+function observe(repo, r, urgent, lines) {
   if (r.alerts) {
     const current = index(r.alerts,'number',a=>a.severity)
+    const reasons=new Map()
     // Only the migration seed is silent. A new repository or a newly enabled
     // alert feed has no history and must surface its existing urgent alerts.
     for (const [number,severity] of Object.entries(current)) {
       const before = repo.alerts?.[number]
-      if (severity === 'critical' && before !== 'critical') urgent.critical++
-      if (severity === 'high' && before !== 'critical' && before !== 'high') urgent.high++
+      if (before==='critical' || severity===before || !['critical','high'].includes(severity)) continue
+      const reason=!repo.alerts?'初回取得':before?'重大度上昇':'新規検知'
+      if (!reasons.has(reason)) reasons.set(reason,{critical:0,high:0})
+      reasons.get(reason)[severity]++
+      urgent[severity]++
     }
+    for (const [reason,n] of reasons)
+      lines.push(link(r.id,r.slug)+'　'+reason+'　Critical '+n.critical+'件、High '+n.high+'件')
     repo.alerts = current
   }
   changes(repo,'prs',r.prs,prSignature)
@@ -56,14 +71,45 @@ function observe(repo, r, urgent) {
   changes(repo,'delivery',r.delivery?.filter(m=>m.status !== 'reviewed'),pendingSignature)
 }
 
-function weekly(state) {
+function ci(pr) {
+  const results=(pr.checks??[]).map(c=>c.result)
+  if (results.some(x=>['FAILURE','ERROR','TIMED_OUT','STARTUP_FAILURE','ACTION_REQUIRED'].includes(x))) return 'CI失敗'
+  if (results.includes('CANCELLED')) return 'CI中止'
+  if (results.some(x=>['PENDING','QUEUED','IN_PROGRESS','WAITING','REQUESTED'].includes(x))) return 'CI実行待ち・実行中'
+  if (results.includes('SUCCESS') && results.every(x=>['SUCCESS','SKIPPED','NEUTRAL'].includes(x))) return 'CI成功'
+  return 'CI未判定'
+}
+
+function weekly(state,snapshot,lines) {
   const counts = {prs:0,delivery:0}
-  for (const repo of Object.values(state.repos)) {
+  const rows=new Map(snapshot?.repos.map(r=>[String(r.id),r]))
+  let open=0, pending=0, unique=0
+  for (const [id,repo] of Object.entries(state.repos)) {
+    const r=rows.get(id)
+    const prs=new Map(r?.prs?.map(p=>[String(p.number),p]))
+    const delivery=new Map(r?.delivery?.map(p=>[String(p.number),p.status]))
+    const changed=new Set([...repo.changed.prs,...repo.changed.delivery])
+    unique+=changed.size
+    open+=prs.size
+    const waiting=[...delivery.keys()].filter(n=>delivery.get(n)!=='reviewed')
+    pending+=waiting.length
+    for (const n of new Set([...prs.keys(),...waiting,...changed])) {
+      const labels=[]
+      if (repo.changed.prs.includes(n)) labels.push('PR変化')
+      if (repo.changed.delivery.includes(n)) labels.push('反映状況変化')
+      if (prs.has(n)) labels.push(ci(prs.get(n)))
+      else if (repo.changed.prs.includes(n)) labels.push(r?.prs?'一覧外':'PR欠測')
+      if (delivery.has(n)) labels.push(delivery.get(n)==='reviewed'?'反映確認済み':
+        delivery.get(n)==='pending'?'反映待ち':'反映未確認')
+      else if (repo.changed.delivery.includes(n)) labels.push('反映未確認')
+      lines.push(link(id,r?.slug??repo.slug,n)+'　'+labels.join('・'))
+    }
     for (const field of Object.keys(counts)) {
       counts[field] += repo.changed[field].length
       repo.changed[field] = []
     }
   }
+  lines.unshift('期間中に変化したPR '+unique+'件'+(snapshot?'　取得分の未マージ '+open+'件、反映未確認 '+pending+'件':''))
   return counts
 }
 
@@ -74,9 +120,12 @@ export function advance(state,snapshot,now) {
   if (snapshot !== null && snapshot.mode !== 'monitor') throw Error('Expected a monitor snapshot')
   const baseline = state == null
   const next = baseline ? {repos:{},failures:[],week:today,queue:[],sequence:0} : structuredClone(state)
-  function add(kind,counts) {
+  function add(kind,counts,lines) {
     if (baseline || (kind!=='weekly' && !Object.values(counts).some(Boolean))) return
-    next.queue.push({id:String(++next.sequence),kind,counts,createdAt:new Date(now).toISOString(),status:'pending'})
+    const item={id:String(++next.sequence),kind,counts,createdAt:new Date(now).toISOString(),status:'pending'}
+    // Freeze the page boundaries before the first send, even across upgrades.
+    if (lines) item.pages=paginate(message(item)+'　通知 #'+item.id,lines)
+    next.queue.push(item)
   }
 
   let coverage
@@ -86,6 +135,7 @@ export function advance(state,snapshot,now) {
     coverage={offline:1}
   } else {
     const urgent = {critical:0,high:0}
+    const lines=[]
     const errors = new Set(snapshot.issues.map(issue=>digest(['inventory',issue])))
     const excluded = new Set(snapshot.excluded ?? [])
     for (const id of excluded) delete next.repos[id]
@@ -101,10 +151,11 @@ export function advance(state,snapshot,now) {
         errors.add(digest([r.id,reason]))
       }
       const repo = next.repos[r.id] ??= {changed:{prs:[],delivery:[]}}
-      observe(repo,r,urgent)
+      if (typeof r.slug==='string' && /^[\w.-]{1,100}$/.test(r.slug)) repo.slug=r.slug
+      observe(repo,r,urgent,lines)
     }
     const audits=new Set((snapshot.audit ?? []).map(key=>digest(['audit',key])))
-    add('urgent',urgent)
+    add('urgent',urgent,lines)
     add('audit',{pending:[...audits].filter(key=>!next.audit?.includes(key)).length})
     add('failure',{failures:[...errors].filter(key=>!next.failures.includes(key)).length})
     // A different error for the same repository does not prove recovery.
@@ -120,13 +171,34 @@ export function advance(state,snapshot,now) {
 
   // An empty change set or unavailable GitHub must not suppress the heartbeat.
   if (today >= next.week + 7) {
-    add('weekly',{...weekly(next),...coverage})
+    const lines=[]
+    add('weekly',{...weekly(next,snapshot,lines),...coverage},lines)
     next.week += 7 * Math.floor((today-next.week)/7)
   }
   return next
 }
 
-// Never interpolate an identifier, advisory, URL or diagnostic from the snapshot.
+// https://docs.discord.com/developers/resources/webhook#execute-webhook
+const discordLimit=2000
+export function paginate(header,lines) {
+  const body=[header,...lines].join('\n')
+  if (body.length<=discordLimit) return [body]
+  // Each page holds at least one entry, so the number of lines bounds both counters.
+  const budget=discordLimit-header.length-(' '+lines.length+'/'+lines.length).length
+  const pages=[]
+  let part=''
+  for (const line of lines) {
+    if (line.length+1>budget) throw Error('Notification entry too long')
+    if (part.length+1+line.length>budget) {
+      pages.push(part)
+      part=''
+    }
+    part+='\n'+line
+  }
+  pages.push(part)
+  return pages.map((text,i)=>header+' '+(i+1)+'/'+pages.length+text)
+}
+
 export function message(item) {
   const when = new Date(Date.parse(item.createdAt)+japan).toISOString().slice(0,16).replace('T',' ')+' JST'
   function count(key) {
@@ -135,7 +207,7 @@ export function message(item) {
     return n+'件'
   }
   switch (item.kind) {
-    case 'urgent': return when+'\n新規検知・重大度の上昇　Critical '+count('critical')+'、High '+count('high')
+    case 'urgent': return when+'\nDependabot 緊急通知　Critical '+count('critical')+'、High '+count('high')
     case 'weekly': {
       const changes='今週の変化　更新PR '+count('prs')+'、反映待ちの変化 '+count('delivery')
       if (item.counts.offline===1) return when+'\n週次巡回報告　全件欠測、取得件数は未確認\n取得済みの範囲での'+changes

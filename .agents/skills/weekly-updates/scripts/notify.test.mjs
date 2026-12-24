@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { advance, message } from './notify.mjs'
+import { advance, message, paginate } from './notify.mjs'
+import { flush } from './outbox.mjs'
 
 const day = n => new Date(Date.UTC(2026,0,1+n,0)).toISOString()
 const snap = (...repos) => ({mode:'monitor',repos,issues:[]})
@@ -78,7 +79,7 @@ test('same PR number in two repositories and partial progress in multiple deploy
   assert.deepEqual(retry.queue.map(x=>x.kind),['failure','weekly','recovery'])
 })
 
-test('private metadata and diagnostics cannot enter messages or the outbox',()=>{
+test('invalid names, free text and diagnostics cannot enter messages or the outbox',()=>{
   const secret='SECRET@example.invalid'
   const current=repo(1,{slug:secret,alerts:[{...alert(1,'high'),path:secret}],
     errors:[secret],prs:[{number:1,checks:[{name:secret,result:secret}]}]})
@@ -88,12 +89,72 @@ test('private metadata and diagnostics cannot enter messages or the outbox',()=>
   assert.equal(JSON.stringify(state).includes(secret),false)
   for (const event of state.queue) {
     const body=message({...event,id:secret,detail:secret})
+    assert.doesNotMatch(JSON.stringify(event.pages??[]),/SECRET|example.invalid/)
     assert.equal(body.includes(secret),false)
     assert.match(body,/2026-01-08 09:00 JST/)
   }
   assert.throws(()=>message({...state.queue[0],counts:{critical:secret,high:0}}))
   assert.throws(()=>message({...state.queue[0],kind:secret}))
   assert.throws(()=>step(state,8,current,current))
+})
+
+test('initial, new and raised alerts link to the correct public and private feeds',()=>{
+  const feed=(id,high)=>repo(id,{slug:'repo-'+id,private:id===2,
+    alerts:Array.from({length:5+high},(_,i)=>alert(i+1,i<5?'critical':'high'))})
+  const a=feed(1,71), b=feed(2,18)
+  const initial=step(step(null,0),1,a,b)
+  const [body]=initial.queue[0].pages
+  assert.match(body,/Critical 10件、High 89件/)
+  for (const [id,n] of [[1,71],[2,18]]) {
+    assert.ok(body.includes('[repo-'+id+'](https://github.com/AllegroMoltoV/repo-'+id+'/security/dependabot)　初回取得　Critical 5件、High '+n+'件'))
+  }
+  b.alerts[5].severity='critical'
+  b.alerts.push(alert(100,'high'))
+  const next=step(initial,2,a,b)
+  assert.match(next.queue[1].pages[0],/重大度上昇　Critical 1件、High 0件/)
+  assert.match(next.queue[1].pages[0],/新規検知　Critical 0件、High 1件/)
+  assert.deepEqual(step(next,3,a,b).queue,next.queue)
+})
+
+test('weekly report distinguishes current checks and counts a PR with two changes once',()=>{
+  const mid=step(step(null,0,repo(1)),1,repo(1,{slug:'old',prs:[pr(5)]}))
+  const due=step(mid,7,repo(1,{slug:'new',prs:[pr(1),pr(2,'FAILURE'),{number:3}],delivery:[item(5)]}))
+  const body=due.queue[0].pages[0]
+  assert.match(body,/変化したPR 4件.*未マージ 3件/)
+  assert.match(body,/new\/pull\/5\).*PR変化・反映状況変化・一覧外・反映未確認/)
+  assert.equal(body.match(/\/pull\/5\)/g).length,1)
+  assert.match(body,/CI成功.*\n.*CI失敗.*\n.*CI未判定/)
+  assert.doesNotMatch(body,/old/)
+  const gap=advance(mid,null,day(7)).queue.at(-1).pages[0]
+  assert.match(gap,/全件欠測/)
+  assert.match(gap,/old\/pull\/5\).*PR欠測/)
+})
+
+test('split at entry boundaries, resume only the unconfirmed page after 429 and restart',async()=>{
+  assert.equal(paginate('a',['x'.repeat(1998)])[0].length,2000)
+  assert.equal(paginate('a',['x'.repeat(1000),'y'.repeat(998)]).length,2)
+  const prs=Array.from({length:51},(_,i)=>pr(i+1))
+  const s=step(step(null,0,repo(1)),7,repo(1,{slug:'sample',prs}))
+  const pages=s.queue[0].pages
+  assert.ok(pages.length>1)
+  assert.equal(new Set(pages.join('').match(/\/pull\/\d+/g)).size,51)
+  const received=[]
+  const hook='https://discord.com/api/webhooks/123/example-token'
+  const send=async(url,{body})=>{
+    const {content,flags,allowed_mentions}=JSON.parse(body)
+    assert.ok(content.length<=2000)
+    assert.equal(flags,4)
+    assert.deepEqual(allowed_mentions.parse,[])
+    assert.ok(content.includes('通知 #1 '+(received.length+1)+'/'+pages.length))
+    received.push(content)
+    return Response.json({id:'ok'})
+  }
+  await flush(s,hook,()=>{},async(...args)=>received.length?Response.json({retry_after:1},{status:429}):send(...args),()=>0)
+  const restored=JSON.parse(JSON.stringify(s))
+  assert.equal(restored.queue[0].sent,1)
+  await flush(restored,hook,()=>{},send,()=>1000)
+  assert.deepEqual(received,pages)
+  assert.deepEqual(restored.queue,[])
 })
 
 
