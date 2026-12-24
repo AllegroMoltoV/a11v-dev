@@ -1,8 +1,10 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+
+import { history, deployment, delivery } from './delivery.mjs'
 
 const run = promisify(execFile)
 const owner = 'AllegroMoltoV'
@@ -29,7 +31,7 @@ function uniqueBy(items, key) {
 export function eligible(repo, registry) {
   const known = uniqueBy(registry.repos,'id').get(repo.id)
   return known?.status === 'active' && known.slug === repo.slug &&
-    known.private === repo.private && repo.archived === false && repo.fork === false &&
+    known.private === repo.private && known.archived === false && known.fork === false && repo.archived === false && repo.fork === false &&
     registry.approved.includes(repo.id)
 }
 
@@ -40,13 +42,16 @@ export function inventory(current, registry) {
   for (const repo of current) {
     const previous = known.get(repo.id)
     if (!previous) issues.push('added:' + repo.id)
-    else if (previous.slug !== repo.slug || previous.private !== repo.private)
-      issues.push('changed:' + repo.id)
-    repos.push({...repo, observe:!eligible(repo,registry)})
+    else if (previous.slug !== repo.slug || previous.private !== repo.private || previous.fork !== repo.fork ||
+        previous.archived !== repo.archived || !['active','ended'].includes(previous.status) ||
+        (previous.status === 'active' && repo.archived)) issues.push('changed:' + repo.id)
+    else if (previous.status === 'active')
+      repos.push({...repo, observe:!eligible(repo,registry)})
   }
   const missing = [...known.keys()].filter(id=>!live.has(id))
   for (const id of missing) issues.push('missing:' + id)
-  return { repos, issues, missing }
+  const excluded = current.filter(x=>known.get(x.id)?.status==='ended').map(x=>x.id)
+  return { repos, issues, missing, excluded }
 }
 
 async function listOwned() {
@@ -194,6 +199,20 @@ async function inspect(entry, previous, monitor) {
   return r
 }
 
+export async function collect(entry,previous,monitor,evidence,request=gh) {
+  const start = new Date().toISOString()
+  const r = await inspect(entry,previous,monitor)
+  for (const [field,fetch] of [['merged',history],['deployment',(repo,_,api)=>deployment(repo,api)]]) {
+    let value=null
+    try { value=await fetch(r,previous,request,start,evidence) }
+    catch { r.errors.push(field+':unavailable'); console.error(r.slug,field,'unavailable') }
+    record(r,previous,field,value,start)
+  }
+  r.delivery=delivery(r,evidence)
+  if (!monitor && r.prs) r.prs=r.prs.map(p=>({...p,...decide(r,p)}))
+  return r
+}
+
 async function main() {
   const args = process.argv.slice(2)
   if (args[0] === '--replay' && args.length === 2) {
@@ -201,6 +220,7 @@ async function main() {
     if (snapshot.mode !== 'review') throw Error('Replay requires a PC review snapshot')
     for (const r of snapshot.repos) {
       if (!r.prs) { console.log(r.slug, 'unavailable'); continue }
+      for (const m of r.delivery ?? []) console.log(r.slug,m.number,'delivery',m.status)
       for (const p of r.prs) console.log(r.slug, p.number, JSON.stringify(decide(r,p)))
     }
     return
@@ -213,15 +233,18 @@ async function main() {
   if (previous && previous.mode !== mode) throw Error('Snapshot mode mismatch')
   const prior = uniqueBy(previous?.repos ?? [],'id')
   const registry = read('.reports/weekly-owners.json')
+  const file='.reports/weekly-delivery.json'
+  const evidence=existsSync(file)?read(file):[]
+  if (!Array.isArray(evidence)) throw Error('Invalid delivery records')
   const {repos,...rest} = inventory(await listOwned(), registry)
   if (monitor) for (const repo of repos) repo.observe = true
   const result = {mode,started:new Date().toISOString(), ...rest, repos:[]}
   for (let i=0;i<repos.length;i+=3) {
     const batch = repos.slice(i,i+3)
-    result.repos.push(...await Promise.all(batch.map(e=>inspect(e,prior.get(e.id),monitor))))
+    result.repos.push(...await Promise.all(batch.map(e=>collect(e,prior.get(e.id),monitor,evidence))))
   }
   // Do not lose the last observation when a credential loses access to a repository.
-  for (const id of rest.missing) result.repos.push({id,observe:true,errors:['missing'],prs:null,alerts:null,
+  for (const id of rest.missing) if (registry.repos.some(x=>x.id===id && x.status==='active')) result.repos.push({id,observe:true,errors:['missing'],prs:null,alerts:null,
     lastSuccess:prior.get(id)?.lastSuccess ?? {}})
   console.log(JSON.stringify(result,null,2))
   if (rest.issues.length || result.repos.some(r=>r.errors.length)) process.exitCode=2
