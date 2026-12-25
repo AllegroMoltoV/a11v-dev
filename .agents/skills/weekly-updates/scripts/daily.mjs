@@ -114,9 +114,18 @@ export function prepare(base,owners,evidence,observation,ids=[]) {
   return next
 }
 
+async function checkedInput(path,ids=[]) {
+  const {checkLocalRoutes}=await import('./routes.mjs')
+  const owners=read('.reports/weekly-owners.json')
+  const evidence=read('.reports/weekly-delivery.json')
+  const observation=read(path)
+  if (checkLocalRoutes(owners,evidence,observation,ids).length) throw Error('Unverified routes')
+  return [owners,evidence,observation]
+}
+
 async function main() {
   if (process.argv[2]==='--export' && [4,5].includes(process.argv.length)) {
-    const input=bundle(read('.reports/weekly-owners.json'),read('.reports/weekly-delivery.json'),read(process.argv[3]),process.argv[4]?read(process.argv[4]):undefined)
+    const input=bundle(...await checkedInput(process.argv[3]),process.argv[4]?read(process.argv[4]):undefined)
     console.log(JSON.stringify(input))
     return
   }
@@ -126,8 +135,8 @@ async function main() {
   }
   if(process.argv[2]==='--stage' && process.argv.length>=5) {
     const base=read(process.argv[3])
-    const next=prepare(base,read('.reports/weekly-owners.json'),read('.reports/weekly-delivery.json'),
-      read(process.argv[4]),process.argv.slice(5).map(Number))
+    const ids=process.argv.slice(5).map(Number)
+    const next=prepare(base,...await checkedInput(process.argv[4],ids),ids)
     const patch=delta(base,next)
     if(patch.records.length) {
       const file=process.argv[3]+'.pending'

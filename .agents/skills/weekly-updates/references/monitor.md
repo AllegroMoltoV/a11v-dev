@@ -20,7 +20,7 @@ Piで設定ファイルの変更と取得漏れを検出する。PCの設定監�
 以下のコマンドをリポジトリのルートで実行する。SCRIPTは `.agents/skills/weekly-updates/scripts/daily.mjs` を表す。CURRENTは直近の `scan.mjs --monitor` の結果、BASEはPiに渡した入力の控えを指す。すべてGit管理外で保管し、内容を端末に表示しない。
 
 1. 初回に対象とアラートをPCで確認する。`node SCRIPT --export CURRENT [INITIAL]` の標準出力をBASEに保存する。INITIALには既知の通知と照合した初回の観測を指定する。省略時の基準はCURRENTとなる。承認済みのSSHでPiの `/etc/weekly-updates/input.json` に同一内容を渡す。所有者root、グループweekly-updates、権限0640で配置する。移行時に既存のキューと最終成功記録を保持する。
-2. 保守指定、設定、配備記録を変更したときに `node SCRIPT --stage BASE CURRENT [ID ...]` を実行する。IDを指定すると該当分だけを更新できる。無関係な対象が欠測した場合にも使える。差分があればBASEの隣に拡張子 `.pending` のファイルができる。変更のない週の同期は不要。
+2. 保守指定、設定、配備記録を変更したときに `node SCRIPT --stage BASE CURRENT [ID ...]` を実行する。PCでの初回出力と差分作成には[配備経路](merge-policy.md#配備経路)とマージ履歴の照合が必要になる。保留中のIDがある場合、確認済みのIDだけを指定する。差分があればBASEの隣に拡張子 `.pending` のファイルができる。変更のない週の同期は不要。
 3. 承認済みのSSH経由で差分をPiの `bin/node scripts/daily.mjs --apply` の標準入力に渡す。root所有の入力を更新するため管理者として固定版を実行する。返されたハッシュ値をRECEIPTとし、PCで `node SCRIPT --ack BASE RECEIPT` を実行する。一致したときだけ控えを更新する。
 4. 応答を取得できなかった場合、同じ差分を再送する。版の競合やロックが残る場合、入力と処理状態を確認し、未送信分を上書きしない。
 

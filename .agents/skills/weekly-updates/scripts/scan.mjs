@@ -296,6 +296,15 @@ async function main() {
   const evidence=existsSync(file)?read(file):[]
   if (!Array.isArray(evidence)) throw Error('Invalid delivery records')
   const result = await scan({registry,evidence,previous,mode})
+  const {checkLocalRoutes}=await import('./routes.mjs')
+  const held=checkLocalRoutes(registry,evidence,result)
+  for (const repo of result.repos) {
+    if (!held.includes(repo.id)) continue
+    repo.errors.push('routes:unverified')
+    if (!monitor && repo.prs) repo.prs=repo.prs.map(p=>({...p,...decide(repo,p)}))
+    for (const row of repo.delivery??[]) if(row.status==='reviewed') row.status='pending'
+  }
+  for (const id of held) if(!result.repos.some(r=>r.id===id)) result.issues.push('routes:'+id)
   console.log(JSON.stringify(result,null,2))
   if (incomplete(result)) process.exitCode=2
 }
