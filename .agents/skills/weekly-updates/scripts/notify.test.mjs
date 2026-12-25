@@ -141,12 +141,16 @@ test('split at entry boundaries, resume only the unconfirmed page after 429 and 
   const received=[]
   const hook='https://discord.com/api/webhooks/123/example-token'
   const send=async(url,{body})=>{
-    const {content,flags,allowed_mentions}=JSON.parse(body)
-    assert.ok(content.length<=2000)
-    assert.equal(flags,4)
+    const {content,embeds,flags,allowed_mentions}=JSON.parse(body)
+    assert.equal(content,'**📊 Dependabot｜週次報告**')
+    assert.equal(embeds.length,1)
+    const [{description,color}]=embeds
+    assert.equal(color,0x3498db)
+    assert.ok(description.length<=2000)
+    assert.equal(flags,undefined)
     assert.deepEqual(allowed_mentions.parse,[])
-    assert.ok(content.includes('通知 #1 '+(received.length+1)+'/'+pages.length))
-    received.push(content)
+    assert.ok(description.includes('通知 #1 '+(received.length+1)+'/'+pages.length))
+    received.push(description)
     return Response.json({id:'ok'})
   }
   await flush(s,hook,()=>{},async(...args)=>received.length?Response.json({retry_after:1},{status:429}):send(...args),()=>0)
@@ -157,6 +161,31 @@ test('split at entry boundaries, resume only the unconfirmed page after 429 and 
   assert.deepEqual(restored.queue,[])
 })
 
+
+test('every event reaches Discord with its own heading and color, including recovery without stored pages',async()=>{
+  const broken=advance(step(null,0,repo(1)),{
+    ...snap(repo(1,{alerts:[alert(1,'high')],errors:['private error']})),audit:['config:1']
+  },day(1))
+  const state=step(broken,7,repo(1))
+  const received=[]
+  await flush(state,'https://discord.com/api/webhooks/123/example-token',()=>{},async(url,{body})=>{
+    assert.doesNotMatch(body,/private error|config:1/)
+    const {content,embeds,allowed_mentions,flags}=JSON.parse(body)
+    assert.deepEqual(allowed_mentions.parse,[])
+    assert.equal(flags,undefined)
+    assert.match(embeds[0].description,/JST/)
+    received.push([content,embeds[0].color])
+    return Response.json({id:'ok'})
+  })
+  assert.deepEqual(received,[
+    ['**🚨 Dependabot｜緊急通知**',0xed4245],
+    ['**⚙️ Dependabot｜設定変更の検知**',0x9b59b6],
+    ['**⚠️ Dependabot｜巡回失敗**',0xf58220],
+    ['**✅ Dependabot｜巡回復旧**',0x2ecc71],
+    ['**📊 Dependabot｜週次報告**',0x3498db],
+  ])
+  assert.deepEqual(state.queue,[])
+})
 
 test('new and newly enabled feeds report initial urgent alerts once, retaining history on errors',()=>{
   const disabled=repo(1,{alerts:null,alertsEnabled:false})
