@@ -1,5 +1,26 @@
 import { message } from './notify.mjs'
 
+// Keep the heading visible in notification previews even without the embed.
+const styles = new Map([
+  ['urgent',   ['🚨 Dependabot｜緊急通知', 0xed4245]],
+  ['weekly',   ['📊 Dependabot｜週次報告', 0x3498db]],
+  ['failure',  ['⚠️ Dependabot｜巡回失敗', 0xf58220]],
+  ['recovery', ['✅ Dependabot｜巡回復旧', 0x2ecc71]],
+  ['audit',    ['⚙️ Dependabot｜設定変更の検知', 0x9b59b6]],
+])
+
+function payload(item) {
+  const style=styles.get(item.kind)
+  if (!style) throw Error('Invalid notification type')
+  const [heading,color]=style
+  const description=item.pages?.[item.sent??0]??message(item)
+  return JSON.stringify({
+    content:'**'+heading+'**',
+    embeds:[{description,color}],
+    allowed_mentions:{parse:[]},
+  })
+}
+
 // Reserve each send on disk. An interrupted request may already have reached Discord.
 export async function flush(state, webhook, save, send=fetch, clock=Date.now) {
   const {queue}=state
@@ -13,8 +34,7 @@ export async function flush(state, webhook, save, send=fetch, clock=Date.now) {
   for (const item of [...queue]) {
     while (item.status==='pending') {
       if (item.retryAt && item.retryAt>clock()) return
-      const content=item.pages?.[item.sent??0]??message(item)
-      const body=JSON.stringify({content,flags:4,allowed_mentions:{parse:[]}})
+      const body=payload(item)
       item.status='sending'
       save()
       const delivered=await deliver(item,webhook,body,send,clock)

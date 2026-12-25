@@ -207,13 +207,13 @@ export function message(item) {
     return n+'件'
   }
   switch (item.kind) {
-    case 'urgent': return when+'\nDependabot 緊急通知　Critical '+count('critical')+'、High '+count('high')
+    case 'urgent': return when+'\nCritical '+count('critical')+'、High '+count('high')
     case 'weekly': {
       const changes='今週の変化　更新PR '+count('prs')+'、反映待ちの変化 '+count('delivery')
-      if (item.counts.offline===1) return when+'\n週次巡回報告　全件欠測、取得件数は未確認\n取得済みの範囲での'+changes
+      if (item.counts.offline===1) return when+'\n全件欠測、取得件数は未確認\n取得済みの範囲での'+changes
       // A queued report from the old collector has no coverage data.
       if (!Object.hasOwn(item.counts,'acquired')) return when+'\n'+changes
-      return when+'\n週次巡回報告　取得成功 '+count('acquired')+'、欠測 '+count('missing')+
+      return when+'\n取得成功 '+count('acquired')+'、欠測 '+count('missing')+
         '、障害 '+count('failures')+'、監査待ち '+count('pending')+'\n'+changes
     }
     case 'audit': return when+'\nPCでの確認が必要な項目　新規 '+count('pending')
