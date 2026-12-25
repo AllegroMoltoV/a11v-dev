@@ -723,8 +723,8 @@
         "Decoding camera frames directly into the drawing buffer avoids an extra copy. In a test with OBS Studio 33.0.3, the median time to decode and transfer a 320 × 180 frame fell from 0.6–0.7 ms to 0.1 ms. Reversing the test order did not reproduce a drop in overall OBS CPU usage."
       ],
       "state": "Maintained",
-      "updated": "2026-12-23",
-      "release": "v0.1.7 (2026-12-23)",
+      "updated": "2026-12-25",
+      "release": "v0.1.8 (2026-12-25)",
       "note": "Windows x64. Requires a VRM 0.x model with embedded textures.",
       "links": [
         {
