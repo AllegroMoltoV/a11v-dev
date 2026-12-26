@@ -922,6 +922,34 @@
       "articles": []
     },
     {
+      "slug": "simple-glitch",
+      "name": "Simple Glitch for OBS Studio",
+      "group": "product",
+      "questions": ["simplicity"],
+      "summary": "An OBS Studio dock that adds automatic glitches to video, audio or both in sync.",
+      "what": "Choose sources and effects, then set how often glitches occur and how regular the timing is.",
+      "why": "One trigger keeps the picture and sound in sync during a glitch.",
+      "forWhom": "Streamers who want a glitch effect without triggering it by hand.",
+      "learned": [
+        "Keeping effect selection in Settings leaves just two timing controls in the dock."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-24",
+      "release": "v1.0.1 (2026-12-24)",
+      "note": "Windows x64 and Ubuntu x86_64. GPL-2.0-or-later.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/simple-glitch?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-glitch"
+        }
+      ],
+      "articles": []
+    },
+    {
       "slug": "simple-glitch-audio",
       "name": "Simple Glitch",
       "group": "product",
