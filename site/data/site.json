@@ -1341,6 +1341,36 @@
       "articles": []
     },
     {
+      "slug": "explosion-transition",
+      "name": "Explosion Transition",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "A three-second explosion that fills the screen between OBS Studio scenes.",
+      "what": "A fireball covers the outgoing scene and fades to reveal the next one. You can turn off screen shake and adjust or mute the blast.",
+      "why": "The explosion hides the cut, so the punchline lands as the scene changes.",
+      "forWhom": "Streamers who want to end a bit with a bang.",
+      "learned": [
+        "Muting the blast leaves the crossfade between the two scenes’ audio intact."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-26",
+      "release": "1.0.0 (2026-12-26)",
+      "note": "Windows x64. Tested with OBS Studio 33.0.1. Start at low volume. The blast is intentionally distorted.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/explosion-transition?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/explosion-transition"
+        }
+      ],
+      "articles": []
+    },
+    {
       "slug": "simple-emergency-switch",
       "name": "Simple Emergency Switch",
       "group": "experiment",
