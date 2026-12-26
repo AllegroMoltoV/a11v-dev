@@ -226,7 +226,7 @@
       "state": "Maintained",
       "updated": "2026-11-14",
       "release": "v1.1.3 (2026-11-14)",
-      "note": "GPL-2.0. Windows (tested), macOS and Linux.",
+      "note": "GPL-2.0. Plugin Soko-kun lists Windows builds. GitHub also offers Linux and macOS builds.",
       "links": [
         {
           "label": "Listing",
@@ -275,7 +275,7 @@
       "state": "Maintained",
       "updated": "2026-11-14",
       "release": "v1.0.5 (2026-11-14)",
-      "note": "GPL-2.0. Windows (tested), macOS and Linux.",
+      "note": "GPL-2.0. Plugin Soko-kun lists Windows builds. GitHub also offers Linux and macOS builds.",
       "links": [
         {
           "label": "Listing",
@@ -324,7 +324,7 @@
       "state": "Maintained",
       "updated": "2026-11-16",
       "release": "v1.0.4 (2026-11-16)",
-      "note": "GPL-2.0. Windows (tested), macOS and Linux.",
+      "note": "GPL-2.0. Plugin Soko-kun lists Windows and Linux builds. GitHub also offers macOS builds.",
       "links": [
         {
           "label": "Listing",
@@ -723,8 +723,8 @@
         "Decoding camera frames directly into the drawing buffer avoids an extra copy. In a test with OBS Studio 33.0.3, the median time to decode and transfer a 320 × 180 frame fell from 0.6–0.7 ms to 0.1 ms. Reversing the test order did not reproduce a drop in overall OBS CPU usage."
       ],
       "state": "Maintained",
-      "updated": "2026-12-23",
-      "release": "v0.1.7 (2026-12-23)",
+      "updated": "2026-12-25",
+      "release": "v0.1.8 (2026-12-25)",
       "note": "Windows x64. Requires a VRM 0.x model with embedded textures.",
       "links": [
         {
@@ -922,6 +922,34 @@
       "articles": []
     },
     {
+      "slug": "simple-glitch",
+      "name": "Simple Glitch for OBS Studio",
+      "group": "product",
+      "questions": ["simplicity"],
+      "summary": "An OBS Studio dock that adds automatic glitches to video, audio or both in sync.",
+      "what": "Choose sources and effects, then set how often glitches occur and how regular the timing is.",
+      "why": "One trigger keeps the picture and sound in sync during a glitch.",
+      "forWhom": "Streamers who want a glitch effect without triggering it by hand.",
+      "learned": [
+        "Keeping effect selection in Settings leaves just two timing controls in the dock."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-24",
+      "release": "v1.0.1 (2026-12-24)",
+      "note": "Windows x64 and Ubuntu x86_64. GPL-2.0-or-later.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/simple-glitch?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-glitch"
+        }
+      ],
+      "articles": []
+    },
+    {
       "slug": "simple-glitch-audio",
       "name": "Simple Glitch",
       "group": "product",
@@ -1008,6 +1036,336 @@
         {
           "label": "Source",
           "url": "https://github.com/AllegroMoltoV/simple-whitenoise-audio"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "audio-ambigeometry",
+      "name": "Audio Ambigeometry",
+      "group": "product",
+      "questions": [
+        "lightweight"
+      ],
+      "summary": "An OBS Studio source that draws drifting shapes in time with audio.",
+      "what": "Select an audio source or the final mix. Louder sounds make the shapes larger and brighter.",
+      "why": "A transparent background lets the shapes float over live video.",
+      "forWhom": "Streamers who want a visual accompaniment to music.",
+      "learned": [
+        "Analyzing audio once per frame keeps the work tied to the video frame rate."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-14",
+      "release": "v1.1.0 (2026-12-14)",
+      "note": "Plugin Soko-kun lists Windows and Linux builds. GitHub also offers macOS builds.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/audio-ambigeometry?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/audio-ambigeometry"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "simple-white-noise",
+      "name": "Simple White Noise for OBS Studio",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "Two OBS Studio sources for stereo white noise and TV static.",
+      "what": "Set the audio level and choose a video size or match the canvas.",
+      "why": "Separate sources let you show static in silence or play noise without changing the picture.",
+      "forWhom": "Streamers adding a lost signal effect.",
+      "learned": [
+        "Generating both effects in OBS removes the need for media files."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-12",
+      "release": "v1.1.2 (2026-12-12)",
+      "note": "Plugin Soko-kun lists Windows and Linux builds.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/simple-white-noise?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-white-noise"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "speaker-spotlight",
+      "name": "Speaker Spotlight",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "An OBS Studio dock that highlights the active speaker in a Discord StreamKit overlay.",
+      "what": "Choose a participant, set their brightness while speaking and add an optional portrait.",
+      "why": "Viewers can follow a conversation even when the speakers use avatars.",
+      "forWhom": "Streamers hosting group calls on Discord.",
+      "learned": [
+        "One browser source per participant lets you position each portrait independently."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-10",
+      "release": "v1.0.3 (2026-12-10)",
+      "note": "Plugin Soko-kun lists Windows builds. GitHub also offers Linux and macOS builds.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/speaker-spotlight?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/speaker-spotlight"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "loop-track-switcher",
+      "name": "Loop Track Switcher",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "An OBS Studio audio source that loops up to four synchronized tracks.",
+      "what": "Use the dock to fade instruments in and out or let the loop play through to the outro.",
+      "why": "The music can follow the action on stream without restarting the song.",
+      "forWhom": "Streamers with separate instrument tracks from the same song.",
+      "learned": [
+        "A shared playback position keeps each track on the beat when it fades back in."
+      ],
+      "state": "Maintained",
+      "updated": "2026-11-25",
+      "release": "v1.0.0 (2026-11-25)",
+      "note": "Plugin Soko-kun lists Windows and Linux builds.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/loop-track-switcher?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/loop-track-switcher"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "simple-gradient-stripes",
+      "name": "Simple Gradient Stripes",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "An OBS Studio source for animated stripes with a color gradient.",
+      "what": "Adjust the angle, spacing, speed and colors in the source properties.",
+      "why": "You can change the look of a scene without rendering a new video loop.",
+      "forWhom": "Streamers creating moving backgrounds or overlays.",
+      "learned": [
+        "Making the background transparent turns the same stripes into an overlay."
+      ],
+      "state": "Maintained",
+      "updated": "2026-11-23",
+      "release": "v1.0.0 (2026-11-23)",
+      "note": "Plugin Soko-kun lists Windows and Linux builds. GitHub also offers macOS builds.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/simple-gradient-stripes?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-gradient-stripes"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "simple-mosaic",
+      "name": "Simple Mosaic",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "An OBS Studio filter that pixelates a rectangular area of a source.",
+      "what": "Set the rectangle and the size of its mosaic cells in pixels.",
+      "why": "The rest of the picture stays clear.",
+      "forWhom": "Streamers who want to obscure part of a window or camera feed.",
+      "learned": [
+        "Averaging the pixels in each cell reduces flicker as fine details move."
+      ],
+      "state": "Maintained",
+      "updated": "2026-11-16",
+      "release": "v1.0.3 (2026-11-16)",
+      "note": "Plugin Soko-kun lists Windows and Linux builds. GitHub also offers macOS builds.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/simple-mosaic?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-mosaic"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "simple-mosaic-transition",
+      "name": "Simple Mosaic Transition",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "An OBS Studio transition that pixelates one scene and gradually reveals the next.",
+      "what": "Set the largest cell size, the switch point and an optional fade through black.",
+      "why": "Switching at peak pixelation disguises the cut between scenes.",
+      "forWhom": "Streamers creating a retro game effect.",
+      "learned": [
+        "OBS already controls the duration, so the effect can use the same timing controls as other transitions."
+      ],
+      "state": "Maintained",
+      "updated": "2026-11-16",
+      "release": "v1.0.1 (2026-11-16)",
+      "note": "Plugin Soko-kun lists Windows and Linux builds. GitHub also offers macOS builds.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/simple-mosaic-transition?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-mosaic-transition"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "simple-burst-lines",
+      "name": "Simple Burst Lines",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "An OBS Studio source for animated manga-style action lines.",
+      "what": "Position the center and adjust the number, width and color of the lines.",
+      "why": "An open center keeps the subject visible while the lines draw attention to it.",
+      "forWhom": "Streamers emphasizing a reaction on camera.",
+      "learned": [
+        "Redrawing the lines at intervals creates motion without a video clip."
+      ],
+      "state": "Maintained",
+      "updated": "2026-11-16",
+      "release": "v1.0.3 (2026-11-16)",
+      "note": "Plugin Soko-kun lists Windows and Linux builds. GitHub also offers macOS builds.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/simple-burst-lines?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/simple-burst-lines"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "shindan-chan",
+      "name": "Shindan-chan for OBS Studio",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "An OBS Studio dock that checks stream settings against YouTube Live or Twitch guidelines.",
+      "what": "Review eight settings, including bitrate and keyframe interval, with color indicators and short comments.",
+      "why": "You can change a setting and run the checks again inside OBS.",
+      "forWhom": "Streamers checking their setup before going live.",
+      "learned": [
+        "Reading the active OBS profile avoids having to select a separate settings file."
+      ],
+      "state": "Maintained",
+      "updated": "2026-11-14",
+      "release": "v1.0.2 (2026-11-14)",
+      "note": "Plugin Soko-kun lists Windows builds. GitHub also offers Linux and macOS builds.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/shindan-chan?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/shindan-chan"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "comment-skin",
+      "name": "Comment Skin",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "An OBS Studio dock for styling YouTube and Twitch chat in a browser source.",
+      "what": "Preview fonts, colors, icons and animations in the dock.",
+      "why": "The dock writes the custom CSS for you.",
+      "forWhom": "Streamers matching chat to their scene design.",
+      "learned": [
+        "The browser source URL identifies the platform, so the dock can show the relevant controls."
+      ],
+      "state": "Maintained",
+      "updated": "2026-11-14",
+      "release": "v1.0.2 (2026-11-14)",
+      "note": "Plugin Soko-kun lists Windows builds. GitHub also offers Linux and macOS builds.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/comment-skin?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/comment-skin"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "explosion-transition",
+      "name": "Explosion Transition",
+      "group": "product",
+      "questions": [
+        "simplicity"
+      ],
+      "summary": "A three-second explosion that fills the screen between OBS Studio scenes.",
+      "what": "A fireball covers the outgoing scene and fades to reveal the next one. You can turn off screen shake and adjust or mute the blast.",
+      "why": "The explosion hides the cut, so the punchline lands as the scene changes.",
+      "forWhom": "Streamers who want to end a bit with a bang.",
+      "learned": [
+        "Muting the blast leaves the crossfade between the two scenes’ audio intact."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-26",
+      "release": "1.0.0 (2026-12-26)",
+      "note": "Windows x64. Tested with OBS Studio 33.0.1. Start at low volume. The blast is intentionally distorted.",
+      "links": [
+        {
+          "label": "Listing",
+          "url": "https://soko-kun.a11v.dev/plugins/allegromoltov/explosion-transition?lang=en"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/explosion-transition"
         }
       ],
       "articles": []
