@@ -48,6 +48,35 @@ function link(id,slug,number) {
   return '['+slug+(pr?' #'+number:'')+'](https://github.com/AllegroMoltoV/'+slug+'/'+path+')'
 }
 
+function auditLines(keys,snapshot,current) {
+  // Held and empty repositories only appear in the inventory.
+  const scope=new Map(snapshot.scope?.map(r=>[r.id,r.slug]))
+  const groups=new Map()
+  for (const key of keys) {
+    const [kind,raw]=String(key).split(':')
+    const id=Number(raw)
+    if (!Number.isSafeInteger(id) || id<1) continue
+    const r=current[id]
+    let reason
+    switch (kind) {
+      case 'new': reason='新規リポジトリ（台帳未登録）'; break
+      case 'rename': reason='リポジトリ名を変更'; break
+      case 'config': reason='Dependabot 設定ファイルの変更'; break
+      case 'review': reason='公開範囲や保守対象の再確認が必要'; break
+      case 'empty': reason='初回コミット待ち'; break
+      case 'alerts':
+        reason=r?.alertsEnabled===false?'Dependabot Alerts が無効':
+          r?.alertsEnabled===true?'PC の記録では Alerts が無効':'Alerts の有効状態を取得できません'
+        break
+      default: continue
+    }
+    if (!groups.has(id)) groups.set(id,[])
+    groups.get(id).push(reason)
+  }
+  return Array.from(groups,([id,reasons])=>
+    link(id,current[id]?.slug??scope.get(id))+'　'+reasons.join('、'))
+}
+
 function observe(repo, r, urgent, lines) {
   if (r.alerts) {
     const current = index(r.alerts,'number',a=>a.severity)
@@ -154,9 +183,10 @@ export function advance(state,snapshot,now) {
       if (typeof r.slug==='string' && /^[\w.-]{1,100}$/.test(r.slug)) repo.slug=r.slug
       observe(repo,r,urgent,lines)
     }
-    const audits=new Set((snapshot.audit ?? []).map(key=>digest(['audit',key])))
+    const audits=new Map((snapshot.audit ?? []).map(key=>[digest(['audit',key]),key]))
+    const fresh=[...audits].filter(([hash])=>!next.audit?.includes(hash)).map(([,key])=>key)
     add('urgent',urgent,lines)
-    add('audit',{pending:[...audits].filter(key=>!next.audit?.includes(key)).length})
+    add('audit',{pending:fresh.length},auditLines(fresh,snapshot,current))
     add('failure',{failures:[...errors].filter(key=>!next.failures.includes(key)).length})
     // A different error for the same repository does not prove recovery.
     // Report full polling recovery only after the final outstanding issue clears.
@@ -165,7 +195,7 @@ export function advance(state,snapshot,now) {
     // A seed may contain PC-confirmed audit items, but never mask persistent failures.
     if (!baseline) next.failures = [...errors]
     // Partial scans cannot prove that an absent audit item was cleared.
-    next.audit = missing.size ? [...new Set([...(next.audit ?? []),...audits])] : [...audits]
+    next.audit = missing.size ? [...new Set([...(next.audit ?? []),...audits.keys()])] : [...audits.keys()]
     coverage={acquired,missing:missing.size,failures:errors.size,pending:audits.size}
   }
 
