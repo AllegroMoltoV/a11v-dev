@@ -99,7 +99,7 @@ ${x.why ? `<dt>Why</dt><dd>${esc(x.why)}</dd>` : ""}
 <dt>For whom</dt><dd>${esc(x.forWhom)}</dd>
 <dt>Questions</dt><dd>${tagLinks(x.questions, "/")}</dd>
 <dt>Learned</dt><dd><ul>${x.learned.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></dd>
-<dt>Status</dt><dd>${esc(x.state)}. Updated ${x.updated} (latest release ${esc(x.release.split(" ")[0])}).${x.note ? " " + esc(x.note) : ""}</dd>
+<dt>Status</dt><dd>${esc(x.state)}. Updated ${x.updated}${x.release === null ? "" : ` (latest release ${esc(x.release.split(" ")[0])})`}.${x.note ? " " + esc(x.note) : ""}</dd>
 <dt>Links</dt><dd>${x.links.map((l) => `<a href="${l.url}">${esc(l.label)}</a>`).join(" ")}</dd>
 </dl>
 ${x.articles.length ? `<h2>Articles</h2><ul>${x.articles.map((a) => `<li><a href="${a.url}"${a.lang === "ja" ? ' lang="ja"' : ""} hreflang="${a.lang}">${esc(a.title)}</a> <span class="m">${a.lang === "ja" ? `Japanese, ${a.where}, ${a.date}. ${esc(a.desc)}` : `${a.where}, ${a.date}`}</span></li>`).join("")}</ul>` : ""}`;

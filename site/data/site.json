@@ -642,6 +642,38 @@
       "articles": []
     },
     {
+      "slug": "game-design-through-playtesting",
+      "name": "Game Design Through Playtesting",
+      "group": "product",
+      "questions": [
+        "agent-first",
+        "verifiable"
+      ],
+      "summary": "A skill for coding agents that compares predicted player choices with what people do in a playtest.",
+      "what": "Describe a moment of play. The agent predicts the player's next move and helps you test one change against the original.",
+      "why": "A tower falls to form a bridge, but the player has already crossed the river. Is knocking down the tower fun on its own?",
+      "forWhom": "Game designers who use Codex or Claude Code to review a scene or prototype a change.",
+      "learned": [
+        "A replay can show that a route works. A playtest reveals whether players choose it.",
+        "A player who returns to topple the tower gives you a reason to keep the spectacle even if you move the bridge."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-29",
+      "release": null,
+      "note": "",
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/AllegroMoltoV/game-design-through-playtesting"
+        },
+        {
+          "label": "Installation",
+          "url": "https://github.com/AllegroMoltoV/game-design-through-playtesting#install"
+        }
+      ],
+      "articles": []
+    },
+    {
       "slug": "image-degradation",
       "name": "Image Degradation",
       "group": "product",
