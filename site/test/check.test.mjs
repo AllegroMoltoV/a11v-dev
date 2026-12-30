@@ -75,6 +75,12 @@ test("実際のビルド結果が検査を通る (非公開と公開)", () => {
     const dir = mkdtempSync(join(tmpdir(), "a11v-site-"));
     try {
       build({ outDir: dir, indexable, contact: "contact@a11v.example" });
+      const { items } = JSON.parse(readFileSync(new URL("../data/site.json", import.meta.url), "utf8"));
+      for (const item of items) {
+        const html = readFileSync(join(dir, item.slug + ".html"), "utf8");
+        const suffix = item.release === null ? "" : ` (latest release ${item.release.split(" ")[0]})`;
+        assert.ok(html.includes(`Updated ${item.updated}${suffix}.`), item.slug);
+      }
       const r = checkSite(dir);
       assert.deepEqual(r.problems, [], `indexable=${indexable}`);
       assert.equal(r.indexable, indexable);
