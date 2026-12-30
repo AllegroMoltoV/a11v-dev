@@ -199,6 +199,28 @@ test('new and newly enabled feeds report initial urgent alerts once, retaining h
   assert.deepEqual(again.queue.map(x=>x.kind),['urgent','failure','recovery'])
 })
 
+test('audit delivery groups only fresh reasons and names held repositories without leaking raw fields',async()=>{
+  const input={...snap(repo(1,{slug:'example-one',alertsEnabled:false}),
+    repo(2,{slug:'example-two',alertsEnabled:null})),
+    scope:[{id:3,slug:'example-held'},{id:4,slug:'@everyone'}],
+    audit:['config:1:old','new:1','alerts:1','new:1','alerts:2','review:3','empty:4']}
+  const base=advance(null,{...input,audit:['config:1:old']},day(0))
+  const state=advance(base,input,day(1))
+  const sent=[]
+  await flush(state,'https://discord.com/api/webhooks/123/example-token',()=>{},async(url,{body})=>{
+    sent.push(JSON.parse(body).embeds[0].description)
+    return Response.json({id:'ok'})
+  })
+  assert.equal(sent.length,1)
+  assert.match(sent[0],/新規 5件/)
+  assert.match(sent[0],/\[example-one\].*台帳未登録.*Alerts が無効/)
+  assert.match(sent[0],/\[example-two\].*取得できません/)
+  assert.match(sent[0],/\[example-held\].*再確認/)
+  assert.match(sent[0],/ID 4.*初回コミット/)
+  assert.doesNotMatch(sent[0],/@everyone|設定ファイル|config:1/)
+  assert.deepEqual(advance(state,input,day(2)).queue,[])
+})
+
 test('new audit items are counted once across restarts, outage, clearance and recurrence',()=>{
   const observed=(...audit)=>({...snap(repo(1)),audit})
   const base=advance(null,observed('known:1'),day(0))
