@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
-import { build } from "../src/build.mjs";
+import { build, workSections } from "../src/build.mjs";
 import { checkPage, checkSite } from "../src/check.mjs";
 
 const ctx = {
@@ -70,12 +70,44 @@ test("email_off で囲んだメールアドレスは、問題にしない", () =
   assert.deepEqual(problems(page("<p><!--email_off-->allegromoltov@a11v.example<!--/email_off--></p>")), []);
 });
 
+const catalog = {
+  groups: [{ id: "product" }],
+  productCategories: [{ id: "b", title: "Second" }, { id: "a", title: "First" }],
+  items: [
+    { slug: "last", group: "product", category: "a", position: 3 },
+    { slug: "first", group: "product", category: "a", position: 1 },
+    { slug: "featured", group: "product", category: "b", position: 1 },
+  ],
+  listOnly: [{ url: "https://example.org/", group: "product", category: "a", position: 2 }],
+};
+
+test("カテゴリの定義順を使い、詳細ページの間にも一覧専用の製品を置ける", () => {
+  const sections = workSections(catalog);
+  assert.deepEqual(sections.flatMap((s) => s.rows.map((r) => r.href)),
+    ["/featured", "/first", "https://example.org/", "/last"]);
+});
+
+test("未分類、掲載位置の不備、重複、脱落を拒否する", () => {
+  for (const invalid of [{ category: undefined }, { category: "unknown" }, { position: 0 },
+    { position: 1.5 }, { position: 1 }, { slug: "first" }, { group: "unknown" }]) {
+    const data = structuredClone(catalog);
+    Object.assign(data.items[0], invalid);
+    assert.throws(() => workSections(data), /Unknown category|Invalid|Missing/, JSON.stringify(invalid));
+  }
+  assert.throws(() => workSections({ ...catalog, productCategories: [...catalog.productCategories, catalog.productCategories[0]] }), /Invalid product category/);
+});
+
 test("実際のビルド結果が検査を通る (非公開と公開)", () => {
   for (const indexable of [false, true]) {
     const dir = mkdtempSync(join(tmpdir(), "a11v-site-"));
     try {
       build({ outDir: dir, indexable, contact: "contact@a11v.example" });
-      const { items } = JSON.parse(readFileSync(new URL("../data/site.json", import.meta.url), "utf8"));
+      const { items, listOnly } = JSON.parse(readFileSync(new URL("../data/site.json", import.meta.url), "utf8"));
+      const home = readFileSync(join(dir, "index.html"), "utf8");
+      const products = [...home.matchAll(/<tbody class="category">([\s\S]*?)<\/tbody>/g)]
+        .flatMap((m) => [...m[1].matchAll(/<td data-l="Name"><a href="([^"]+)"/g)].map((a) => a[1]));
+      const expected = [...items, ...listOnly].filter((x) => x.group === "product").map((x) => x.slug ? "/" + x.slug : x.url);
+      assert.deepEqual(products.sort(), expected.sort());
       for (const item of items) {
         const html = readFileSync(join(dir, item.slug + ".html"), "utf8");
         const suffix = item.release === null ? "" : ` (latest release ${item.release.split(" ")[0]})`;

@@ -22,14 +22,45 @@ function readContact() {
   return v.trim();
 }
 
+export function workSections({ groups, productCategories, items, listOnly }) {
+  const rows = [
+    ...items.map((x) => ({ ...x, what: x.summary, status: "", href: x.slug && `/${x.slug}` })),
+    ...listOnly.map((x) => ({ ...x, href: x.url })),
+  ];
+  const products = rows.filter((r) => r.group === "product");
+  const categories = new Map();
+  for (const { id, title } of productCategories) {
+    if (!id || !title || categories.has(id)) throw Error(`Invalid product category: ${id}`);
+    categories.set(id, { title, rows: [] });
+  }
+  const links = new Set();
+  for (const r of products) {
+    const category = categories.get(r.category);
+    if (!category) throw Error(`Unknown category for ${r.name}: ${r.category}`);
+    if (!r.href || links.has(r.href)) throw Error(`Invalid product link: ${r.name}`);
+    links.add(r.href);
+    if (!Number.isSafeInteger(r.position) || r.position < 1 || category.rows.some((x) => x.position === r.position)) {
+      throw Error(`Invalid or duplicate position for ${r.name}: ${r.position}`);
+    }
+    category.rows.push(r);
+  }
+  const sections = groups.flatMap((g) => {
+    const members = rows.filter((r) => r.group === g.id);
+    if (!members.length) return [];
+    if (g.id !== "product") return [{ ...g, rows: members }];
+    const children = [...categories.values()].filter((c) => c.rows.length);
+    for (const c of children) c.rows.sort((a, b) => a.position - b.position);
+    return [{ ...g, rows: [] }, ...children];
+  });
+  const listed = sections.flatMap((s) => s.rows);
+  if (listed.length !== rows.length || new Set(listed).size !== rows.length) throw Error("Missing or repeated work rows");
+  return sections;
+}
+
 export function build({ outDir = join(root, "dist"), indexable = process.env.SITE_INDEXABLE === "1", contact = readContact() } = {}) {
   const data = { ...JSON.parse(readFileSync(join(root, "data/site.json"), "utf8")), contact };
-  const { origin } = data;
-  const items = data.items;
-  const rows = [
-    ...items.map((x) => ({ name: x.name, group: x.group, questions: x.questions, what: x.summary, status: "", href: `/${x.slug}` })),
-    ...data.listOnly.map((x) => ({ name: x.name, group: x.group, questions: x.questions, what: x.what, status: x.status, href: x.url })),
-  ];
+  const { origin, items } = data;
+  const sections = workSections(data);
 
   // ロゴ (インライン。文字色に追従し、11 の上のスラーだけ第 2 のテーマ色) とファビコン (data URI)
   const logoSrc = readFileSync(join(root, "assets/logo.svg"), "utf8").trim();
@@ -54,9 +85,15 @@ export function build({ outDir = join(root, "dist"), indexable = process.env.SIT
 
   // CSS (問いによる絞り込みは、問いの一覧から生成する)
   const filters = data.questions
-    .map(({ id }) => `body:has(#f-${id}:target) tr[data-q]:not([data-q~=${id}]){display:none}body:has(#f-${id}:target) tbody:not(:has(tr[data-q~=${id}])){display:none}body:has(#f-${id}:target) nav a[href="#f-${id}"]{background:var(--fg);color:var(--bg);text-decoration:none}`)
+    .map(({ id }) => {
+      const match = `[data-q~="${id}"]`;
+      const active = `body:has(#f-${id}:target)`;
+      return `${active} :is(tr[data-q]:not(${match}),tbody:not(.products):not(:has(${match})),.total){display:none}` +
+        `${active} table:not(:has(.category ${match})) .products{display:none}` +
+        `${active} nav a[href="#f-${id}"]{background:var(--fg);color:var(--bg);text-decoration:none}`;
+    })
     .join("");
-  const css = readFileSync(join(root, "src/style.css"), "utf8").trim().replace("/*FILTERS*/", filters).replace("__COUNT__", String(rows.length));
+  const css = readFileSync(join(root, "src/style.css"), "utf8").trim().replace("/*FILTERS*/", filters).replace("__COUNT__", String(items.length + data.listOnly.length));
 
   const page = ({ title, description, canonical, body, anchors = "", ld, noindex, homeIcon = false }) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -81,8 +118,9 @@ ${body}
 <h2>Work</h2>
 <nav aria-label="Filter by question"><a href="#f-all">all</a> ${data.questions.map((q) => `<a href="#f-${q.id}">${q.id}</a>`).join(" ")}</nav>
 <table><thead><tr><th scope="col">Name</th><th scope="col">Questions</th><th scope="col">What</th></tr></thead>
-${data.groups.filter((g) => rows.some((r) => r.group === g.id)).map((g) => `<tbody><tr class="g"><th colspan="3" scope="colgroup">${esc(g.title)}<span class="m">${esc(g.note)}</span></th></tr>
-${rows.filter((r) => r.group === g.id).map((r) => `<tr data-q="${r.questions.join(" ")}"><td data-l="Name">${r.href ? `<a href="${r.href}"><b translate="no">${esc(r.name)}</b></a>` : `<b translate="no">${esc(r.name)}</b>`}</td><td data-l="Questions">${tagLinks(r.questions, "")}</td><td data-l="What">${esc(r.what)}${r.status ? ` <span class="m">${esc(r.status)}</span>` : ""}</td></tr>`).join("\n")}
+${sections.map((g) => `<tbody${g.id === "product" ? ' class="products"' : !g.id ? ' class="category"' : ""}>
+<tr class="g"><th colspan="3" scope="rowgroup">${g.id ? `<h3>${esc(g.title)}</h3><span class="m">${esc(g.note)}</span>` : `<h4>${esc(g.title)}<span class="m total">(${g.rows.length})</span></h4>`}</th></tr>
+${g.rows.map((r) => `<tr data-q="${r.questions.join(" ")}"><td data-l="Name">${r.href ? `<a href="${r.href}"><b translate="no">${esc(r.name)}</b></a>` : `<b translate="no">${esc(r.name)}</b>`}</td><td data-l="Questions">${tagLinks(r.questions, "")}</td><td data-l="What">${esc(r.what)}${r.status ? ` <span class="m">${esc(r.status)}</span>` : ""}</td></tr>`).join("\n")}
 </tbody>`).join("\n")}
 <tfoot><tr><td class="cnt" colspan="3"></td></tr></tfoot></table>
 <h2>Questions</h2>
