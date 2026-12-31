@@ -803,23 +803,23 @@
     {
       "slug": "broadcasteract",
       "name": "Broadcasteract",
-      "group": "experiment",
+      "group": "product",
       "questions": [
         "conventions",
         "lightweight"
       ],
-      "summary": "An OBS Studio plugin for JavaScript games that respond to a player's movements and sounds.",
-      "what": "Games run inside an OBS scene. In Dodge It!, lean out of the target's path. In Balance It!, move to catch baskets of soba on a tray. In Spin It!, lean to steer and make a short sound to attack.",
-      "why": "The experiment explores how much of a game engine OBS already provides through its video compositor and audio mixer.",
-      "forWhom": "Streamers who want to play on camera or with an avatar, and developers who build games for live broadcasts.",
+      "summary": "Play games in OBS Studio with your voice and avatar, or build and share your own with JavaScript.",
+      "what": "Add a game to an OBS scene to play, stream or record it. In Spin It!, lean to steer and make a sound to attack. To make your own game, write the rules in JavaScript and share a single .bactgame file.",
+      "why": "Streamers can use the avatar and microphone they already have in OBS. Game creators can turn a lean or a change in volume into a game control.",
+      "forWhom": "Streamers who want to play on camera or with an avatar, and developers making games for live broadcasts.",
       "learned": [
-        "Games sample opacity on a 320 × 180 grid to detect collisions with a silhouette. Thin outlines and small holes can fall between samples.",
-        "The test scripts can move the video input and capture a sequence of screenshots. Creators can compare the first run with a restart and match each image to the recorded actions."
+        "A transparent background lets a game follow the outline of an avatar. Put the avatar in its own scene so captions and borders stay out of the way.",
+        "The game receives a volume level from the microphone. In Spin It!, a short sound works just as well as a word."
       ],
-      "state": "In progress",
-      "updated": "2026-12-23",
-      "release": "v0.4.0 (2026-12-23)",
-      "note": "Windows x64. A game can use one video input and one audio input. It receives only the volume level from the audio source. The test scripts are in the source ZIP.",
+      "state": "Maintained",
+      "updated": "2026-12-31",
+      "release": "v1.0.0 (2026-12-31)",
+      "note": "Free for Windows x64. The 1.x series supports games and add-ons that use API version 3 and worked with v0.9.1.",
       "links": [
         {
           "label": "Listing",
@@ -828,6 +828,14 @@
         {
           "label": "Source",
           "url": "https://github.com/AllegroMoltoV/broadcasteract"
+        },
+        {
+          "label": "Play",
+          "url": "https://github.com/AllegroMoltoV/broadcasteract#play-with-your-avatar"
+        },
+        {
+          "label": "Create (Japanese)",
+          "url": "https://github.com/AllegroMoltoV/broadcasteract/blob/main/docs/tutorial/first-game.md"
         }
       ],
       "articles": []
