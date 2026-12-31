@@ -102,6 +102,19 @@ test('later release or rollback invalidates old evidence even if a deployment su
   for(const deployment of [null,{recent:[{commitOid:'old',latestStatus:{createdAt:later,state:'SUCCESS'}}]},{release:{publishedAt:later}}])
     assert.equal(delivery({...repo,deployment},evidence)[0].status,'pending')
 })
+test('a preview alone cannot supersede a verified production deployment',()=>{
+  const repo={id:1,merged:[{number:1,sha:'a',bot:true,mergedAt:initial}]}
+  const evidence=[{id:1,number:1,sha:'a',expected:['web'],targets:[{target:'web',checkedAt:initial,proof:'version',result:'verified'}]}]
+  const preview={environment:'Preview',createdAt:later,latestStatus:{createdAt:later,state:'SUCCESS'}}
+  const production={environment:'Production',createdAt:initial,latestStatus:{createdAt:initial,state:'SUCCESS'}}
+  const status=(recent,release)=>delivery({...repo,deployment:{recent,release}},evidence)[0].status
+  assert.equal(status([preview,production]),'reviewed')
+  assert.equal(status([preview,preview,preview]),'pending')
+  assert.equal(status([preview,{...production,createdAt:later}]),'pending')
+  assert.equal(status([preview,{...production,latestStatus:{createdAt:later,state:'FAILURE'}}]),'pending')
+  assert.equal(status([preview,production],{publishedAt:later}),'pending')
+  assert.equal(status([{...preview,environment:'Preview Production'},production]),'pending')
+})
 test('authentication failures across a weekly boundary preserve observations and queue one weekly report',async()=>{
   const config=sample(initial,true)
   const prior=await poll(config,null,initial,async()=>config.seed)

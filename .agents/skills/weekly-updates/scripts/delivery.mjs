@@ -61,8 +61,15 @@ function superseded(repo,t) {
   const checked=Date.parse(t.checkedAt)
   const {recent=[],release}=repo.deployment??{}
   if(Date.parse(release?.publishedAt)>checked) return true
-  // A deployment is not proof of health. Later activity requires a fresh check.
-  return recent.some(d=>Date.parse(d.createdAt)>checked || Date.parse(d.latestStatus?.createdAt)>checked)
+  // Preview builds can fill the entire three-entry window and hide a rollback.
+  // Ignore them only while the last successful production deployment is visible.
+  const production=recent.find(d=>d.environment?.toLowerCase()==='production')
+  const covered=production?.latestStatus?.state==='SUCCESS' &&
+    Date.parse(production.createdAt)<=checked && Date.parse(production.latestStatus.createdAt)<=checked
+  return recent.some(d=>{
+    if(covered && d.environment?.toLowerCase()==='preview') return false
+    return Date.parse(d.createdAt)>checked || Date.parse(d.latestStatus?.createdAt)>checked
+  })
 }
 
 export function delivery(repo, evidence) {
