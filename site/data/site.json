@@ -110,6 +110,10 @@
       "title": "Streaming Tools"
     },
     {
+      "id": "games",
+      "title": "Games"
+    },
+    {
       "id": "agents",
       "title": "AI Agent Skills & Tools"
     },
@@ -896,6 +900,48 @@
         {
           "label": "Create (Japanese)",
           "url": "https://github.com/AllegroMoltoV/broadcasteract/blob/main/docs/tutorial/first-game.md"
+        }
+      ],
+      "articles": []
+    },
+    {
+      "slug": "echo-updraft",
+      "name": "Echo Updraft",
+      "group": "product",
+      "category": "games",
+      "position": 1,
+      "questions": [
+        "conventions",
+        "simplicity"
+      ],
+      "summary": "A climbing game where you lean to aim and use your voice to jump. Built for live streaming in OBS Studio.",
+      "what": "Lean left or right to aim. Make a sound to jump. The louder your voice, the higher the little robot jumps. Guide the robot across moving platforms, slippery ice and strong winds to reach the bell at the 3,776-meter summit. Echo Updraft runs inside OBS Studio using Broadcasteract.",
+      "why": "I wanted to make a game where watching someone play is part of the fun. Viewers can see the player lean and hear the effort behind each jump.",
+      "forWhom": "Streamers who enjoy physical challenges and want to share their attempts, mistakes and victories with their audience.",
+      "learned": [
+        "Hitting a precise volume with your voice is hard. Letting players aim with their body and jump at full volume gives them more control.",
+        "A dotted line shows the path of a full-power jump so players can plan their next move before they make a sound."
+      ],
+      "state": "Maintained",
+      "updated": "2026-12-31",
+      "release": "v0.16.0 (2026-12-31)",
+      "note": "Free to download for Windows x64. Requires OBS Studio and Broadcasteract. Monetized streams and videos are welcome.",
+      "links": [
+        {
+          "label": "Download on BOOTH",
+          "url": "https://allegromoltov.booth.pm/items/9577488"
+        },
+        {
+          "label": "Watch the trailer",
+          "url": "https://youtu.be/aEXZqZYkH44"
+        },
+        {
+          "label": "Broadcasteract",
+          "url": "https://a11v.dev/broadcasteract"
+        },
+        {
+          "label": "Setup guide (Japanese)",
+          "url": "https://github.com/AllegroMoltoV/broadcasteract/blob/main/docs/how-to/play.md"
         }
       ],
       "articles": []
