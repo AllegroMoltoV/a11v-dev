@@ -812,7 +812,7 @@
       ],
       "state": "Maintained",
       "updated": "2026-12-26",
-      "release": "v0.1.9 (2026-12-26)",
+      "release": "v0.1.10 (2026-12-26)",
       "note": "Windows x64. Requires a VRM 0.x model with embedded textures.",
       "links": [
         {
@@ -1044,8 +1044,8 @@
         "Keeping effect selection in Settings leaves just two timing controls in the dock."
       ],
       "state": "Maintained",
-      "updated": "2026-12-24",
-      "release": "v1.0.1 (2026-12-24)",
+      "updated": "2026-12-30",
+      "release": "v1.1.0 (2026-12-30)",
       "note": "Windows x64 and Ubuntu x86_64. GPL-2.0-or-later.",
       "links": [
         {
