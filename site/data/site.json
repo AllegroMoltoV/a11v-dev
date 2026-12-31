@@ -92,11 +92,39 @@
       "note": "Finished or replaced."
     }
   ],
+  "productCategories": [
+    {
+      "id": "stores",
+      "title": "Plugin Stores"
+    },
+    {
+      "id": "obs",
+      "title": "OBS Studio Plugins"
+    },
+    {
+      "id": "audio",
+      "title": "Audio Plugins"
+    },
+    {
+      "id": "streaming",
+      "title": "Streaming Tools"
+    },
+    {
+      "id": "agents",
+      "title": "AI Agent Skills & Tools"
+    },
+    {
+      "id": "other",
+      "title": "Other Applications"
+    }
+  ],
   "items": [
     {
       "slug": "soko-kun",
       "name": "Plugin Soko-kun",
       "group": "product",
+      "category": "stores",
+      "position": 1,
       "questions": [
         "agent-first",
         "lightweight",
@@ -171,6 +199,8 @@
       "slug": "audio-soko-kun",
       "name": "Audio Plugin Soko-kun",
       "group": "product",
+      "category": "stores",
+      "position": 2,
       "questions": [
         "agent-first",
         "sustainable",
@@ -211,6 +241,8 @@
       "slug": "simple-pitch-shift",
       "name": "Simple Pitch Shift",
       "group": "product",
+      "category": "obs",
+      "position": 11,
       "questions": [
         "simplicity",
         "verifiable"
@@ -260,6 +292,8 @@
       "slug": "loudness-balance-monitor",
       "name": "Loudness Balance Monitor",
       "group": "product",
+      "category": "obs",
+      "position": 12,
       "questions": [
         "simplicity",
         "verifiable"
@@ -309,6 +343,8 @@
       "slug": "simple-drop-shadow",
       "name": "Simple Drop Shadow",
       "group": "product",
+      "category": "obs",
+      "position": 2,
       "questions": [
         "lightweight",
         "verifiable"
@@ -350,6 +386,8 @@
       "slug": "realtime-translate-summary",
       "name": "Realtime Translate & Summary",
       "group": "product",
+      "category": "obs",
+      "position": 17,
       "questions": [
         "simplicity",
         "verifiable"
@@ -395,6 +433,8 @@
       "slug": "ai-assistant-for-obs",
       "name": "AI Assistant for OBS Studio",
       "group": "product",
+      "category": "obs",
+      "position": 19,
       "questions": [
         "simplicity",
         "verifiable"
@@ -444,6 +484,8 @@
       "slug": "my-claude-code-rules",
       "name": "claude-code-iroha",
       "group": "product",
+      "category": "agents",
+      "position": 1,
       "questions": [
         "verifiable",
         "sustainable"
@@ -501,6 +543,8 @@
       "slug": "team-habits",
       "name": "Team Habits for Coding Agents",
       "group": "product",
+      "category": "agents",
+      "position": 2,
       "questions": [
         "verifiable",
         "lightweight"
@@ -574,6 +618,8 @@
       "slug": "technical-blog-writing",
       "name": "Evidence-Based Technical Blog Writing",
       "group": "product",
+      "category": "agents",
+      "position": 4,
       "questions": [
         "verifiable"
       ],
@@ -609,6 +655,8 @@
       "slug": "project-planning",
       "name": "Implementation Planning with Independent Review",
       "group": "product",
+      "category": "agents",
+      "position": 3,
       "questions": [
         "verifiable",
         "sustainable"
@@ -645,6 +693,8 @@
       "slug": "game-design-through-playtesting",
       "name": "Game Design Through Playtesting",
       "group": "product",
+      "category": "agents",
+      "position": 5,
       "questions": [
         "agent-first",
         "verifiable"
@@ -677,6 +727,8 @@
       "slug": "image-degradation",
       "name": "Image Degradation",
       "group": "product",
+      "category": "obs",
+      "position": 4,
       "questions": [
         "simplicity",
         "verifiable"
@@ -708,6 +760,8 @@
       "slug": "easy-sync-editor",
       "name": "EasySyncEditor",
       "group": "product",
+      "category": "other",
+      "position": 1,
       "questions": [
         "simplicity"
       ],
@@ -743,6 +797,8 @@
       "slug": "vrm-actor",
       "name": "VRM Actor",
       "group": "product",
+      "category": "obs",
+      "position": 1,
       "questions": [
         "simplicity",
         "verifiable"
@@ -774,6 +830,8 @@
       "slug": "broadcascript",
       "name": "Broadcascript",
       "group": "product",
+      "category": "streaming",
+      "position": 1,
       "questions": [
         "conventions"
       ],
@@ -804,6 +862,8 @@
       "slug": "broadcasteract",
       "name": "Broadcasteract",
       "group": "product",
+      "category": "streaming",
+      "position": 2,
       "questions": [
         "conventions",
         "lightweight"
@@ -844,6 +904,8 @@
       "slug": "simple-pitchshift-audio",
       "name": "Simple Pitch Shift for VST 3 and CLAP",
       "group": "product",
+      "category": "audio",
+      "position": 1,
       "questions": [
         "simplicity"
       ],
@@ -874,6 +936,8 @@
       "slug": "simple-binaural-audio",
       "name": "Simple Binaural",
       "group": "product",
+      "category": "audio",
+      "position": 3,
       "questions": [
         "simplicity"
       ],
@@ -904,6 +968,8 @@
       "slug": "simple-denoise-audio",
       "name": "Simple Denoise",
       "group": "product",
+      "category": "audio",
+      "position": 2,
       "questions": [
         "simplicity"
       ],
@@ -934,6 +1000,8 @@
       "slug": "simple-spectrum-audio",
       "name": "Simple Spectrum",
       "group": "product",
+      "category": "audio",
+      "position": 5,
       "questions": [
         "verifiable",
         "lightweight"
@@ -965,6 +1033,8 @@
       "slug": "simple-glitch",
       "name": "Simple Glitch for OBS Studio",
       "group": "product",
+      "category": "obs",
+      "position": 5,
       "questions": ["simplicity"],
       "summary": "An OBS Studio dock that adds automatic glitches to video, audio or both in sync.",
       "what": "Choose sources and effects, then set how often glitches occur and how regular the timing is.",
@@ -993,6 +1063,8 @@
       "slug": "simple-glitch-audio",
       "name": "Simple Glitch",
       "group": "product",
+      "category": "audio",
+      "position": 4,
       "questions": [
         "verifiable"
       ],
@@ -1023,6 +1095,8 @@
       "slug": "simple-pinknoise-audio",
       "name": "Simple Pink Noise",
       "group": "product",
+      "category": "audio",
+      "position": 6,
       "questions": [
         "verifiable"
       ],
@@ -1053,6 +1127,8 @@
       "slug": "simple-whitenoise-audio",
       "name": "Simple White Noise",
       "group": "product",
+      "category": "audio",
+      "position": 7,
       "questions": [
         "simplicity",
         "verifiable"
@@ -1084,6 +1160,8 @@
       "slug": "audio-ambigeometry",
       "name": "Audio Ambigeometry",
       "group": "product",
+      "category": "obs",
+      "position": 8,
       "questions": [
         "lightweight"
       ],
@@ -1114,6 +1192,8 @@
       "slug": "simple-white-noise",
       "name": "Simple White Noise for OBS Studio",
       "group": "product",
+      "category": "obs",
+      "position": 14,
       "questions": [
         "simplicity"
       ],
@@ -1144,6 +1224,8 @@
       "slug": "speaker-spotlight",
       "name": "Speaker Spotlight",
       "group": "product",
+      "category": "obs",
+      "position": 16,
       "questions": [
         "simplicity"
       ],
@@ -1174,6 +1256,8 @@
       "slug": "loop-track-switcher",
       "name": "Loop Track Switcher",
       "group": "product",
+      "category": "obs",
+      "position": 13,
       "questions": [
         "simplicity"
       ],
@@ -1204,6 +1288,8 @@
       "slug": "simple-gradient-stripes",
       "name": "Simple Gradient Stripes",
       "group": "product",
+      "category": "obs",
+      "position": 7,
       "questions": [
         "simplicity"
       ],
@@ -1234,6 +1320,8 @@
       "slug": "simple-mosaic",
       "name": "Simple Mosaic",
       "group": "product",
+      "category": "obs",
+      "position": 3,
       "questions": [
         "simplicity"
       ],
@@ -1264,6 +1352,8 @@
       "slug": "simple-mosaic-transition",
       "name": "Simple Mosaic Transition",
       "group": "product",
+      "category": "obs",
+      "position": 9,
       "questions": [
         "simplicity"
       ],
@@ -1294,6 +1384,8 @@
       "slug": "simple-burst-lines",
       "name": "Simple Burst Lines",
       "group": "product",
+      "category": "obs",
+      "position": 6,
       "questions": [
         "simplicity"
       ],
@@ -1324,6 +1416,8 @@
       "slug": "shindan-chan",
       "name": "Shindan-chan for OBS Studio",
       "group": "product",
+      "category": "obs",
+      "position": 18,
       "questions": [
         "simplicity"
       ],
@@ -1354,6 +1448,8 @@
       "slug": "comment-skin",
       "name": "Comment Skin",
       "group": "product",
+      "category": "obs",
+      "position": 15,
       "questions": [
         "simplicity"
       ],
@@ -1384,6 +1480,8 @@
       "slug": "explosion-transition",
       "name": "Explosion Transition",
       "group": "product",
+      "category": "obs",
+      "position": 10,
       "questions": [
         "simplicity"
       ],
@@ -1489,6 +1587,8 @@
       "name": "Kanpai Ninja",
       "url": "https://www.allegromoltov.jp/products/kanpai-ninja",
       "group": "product",
+      "category": "streaming",
+      "position": 3,
       "questions": [
         "simplicity"
       ],
@@ -1498,6 +1598,8 @@
       "name": "Pianistro",
       "url": "https://www.pianistro.jp/",
       "group": "product",
+      "category": "other",
+      "position": 2,
       "questions": [
         "lightweight"
       ],

@@ -15,6 +15,9 @@ th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-alig
 thead th{background:var(--fg);color:var(--bg)}
 tr.g th{border:0;border-bottom:1px solid var(--line);padding:20px 0 4px;font-size:1rem}
 tr.g .m{font-weight:400;margin-left:8px}
+tr.g h3,tr.g h4{display:inline;margin:0;font:inherit}
+.category tr.g th{padding:14px 8px 4px;font-size:.9rem;color:var(--ac2)}
+.category .total{white-space:nowrap}
 tr[data-q]{counter-increment:shown}
 .cnt{border:0;color:var(--mut);padding-left:0}.cnt::before{content:"Showing " counter(shown) " of __COUNT__"}
 dl{margin:6px 0}dt{font-weight:700;margin-top:10px}dd{margin:0}
