@@ -2,7 +2,7 @@
 // 加えて、実際のビルド結果が検査を通ること (非公開と公開の両方)。正常な書き方の網羅は目的にしない。
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
+import { readdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -162,6 +162,29 @@ test("明暗の背景用のロゴの字形が、logo.svg とずれたことを�
     const f = join(dir, "logo-on-dark.svg");
     writeFileSync(f, readFileSync(f, "utf8").replace(/d="M3.8 1.4/, 'd="M3.9 1.4'));
     assert.ok(checkSite(dir).problems.some((x) => x.includes("logo-on-dark.svg: 字形が assets/logo.svg と異なる")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("日本時間の年越しを全ページに反映する", (t) => {
+  t.mock.timers.enable({ apis: ["Date"] });
+  const dir = mkdtempSync(join(tmpdir(), "a11v-year-"));
+  try {
+    for (const [utc, years] of [
+      ["2026-12-31T14:59:59Z", "2026"],
+      ["2026-12-31T15:00:00Z", "2026–2027"],
+      ["2027-12-31T15:00:00Z", "2026–2028"],
+    ]) {
+      t.mock.timers.setTime(Date.parse(utc));
+      build({ outDir: dir, indexable: true, contact: "contact@a11v.example" });
+      const pages = readdirSync(dir).filter((name) => name.endsWith(".html"));
+      assert.ok(pages.includes("index.html"));
+      for (const name of pages) {
+        const html = readFileSync(join(dir, name), "utf8");
+        assert.ok(html.includes("<footer>&copy; " + years + " AllegroMoltoV."), name);
+      }
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
