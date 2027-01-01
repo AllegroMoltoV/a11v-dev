@@ -130,11 +130,39 @@ test('weekly report distinguishes current checks and counts a PR with two change
   assert.match(gap,/old\/pull\/5\).*PR欠測/)
 })
 
+test('annual reminder follows the scheduled JST week, not the delayed send date',()=>{
+  const at=(state,time)=>advance(state,snap(),time)
+  const prior=at(null,'2026-12-31T00:00Z')
+  assert.doesNotMatch(at(prior,'2027-01-07T00:00Z').queue[0].pages[0],/年初/)
+  const base=at(null,'2027-12-23T00:00Z')
+  const delayed=at(base,'2027-12-31T15:00Z')
+  assert.doesNotMatch(delayed.queue[0].pages[0],/年初/)
+  assert.deepEqual(at(delayed,'2028-01-05T14:59:59Z'),delayed)
+  const due=at(delayed,'2028-01-05T15:00Z')
+  assert.equal(due.week,base.week+14)
+  assert.match(due.queue[1].pages[0],/2028-01-06 00:00 JST/)
+  assert.match(due.queue[1].pages[0],/📅 年初の定期点検　a11v lab、Easy Sync Editor、Pianistroのコピーライト表記を確認してください。\n期間中/)
+  assert.deepEqual(due.queue[1].counts,delayed.queue[0].counts)
+  assert.deepEqual(at(due,'2028-01-06T00:00Z'),due)
+  assert.doesNotMatch(at(due,'2028-01-13T00:00Z').queue[2].pages[0],/年初/)
+})
+
+test('catch up once after a long outage, including an offline weekly report',()=>{
+  const base=advance(null,snap(),'2027-12-25T00:00Z')
+  const missed=advance(base,null,'2029-01-20T00:00Z')
+  assert.deepEqual(missed.queue.map(x=>x.kind),['failure','weekly'])
+  assert.match(missed.queue[1].pages[0],/全件欠測/)
+  const recovered=advance(missed,snap(),'2029-01-27T00:00Z')
+  assert.deepEqual(recovered.queue.map(x=>x.kind),['failure','weekly','recovery','weekly'])
+  assert.deepEqual(recovered.queue.map(x=>x.pages?.join('').includes('年初')??false),[false,true,false,false])
+})
+
 test('split at entry boundaries, resume only the unconfirmed page after 429 and restart',async()=>{
   assert.equal(paginate('a',['x'.repeat(1998)])[0].length,2000)
   assert.equal(paginate('a',['x'.repeat(1000),'y'.repeat(998)]).length,2)
   const prs=Array.from({length:51},(_,i)=>pr(i+1))
-  const s=step(step(null,0,repo(1)),7,repo(1,{slug:'sample',prs}))
+  const prior=advance(null,snap(repo(1)),'2027-12-25T00:00Z')
+  const s=advance(prior,snap(repo(1,{slug:'sample',prs})),'2027-12-31T15:00Z')
   const pages=s.queue[0].pages
   assert.ok(pages.length>1)
   assert.equal(new Set(pages.join('').match(/\/pull\/\d+/g)).size,51)
@@ -158,6 +186,8 @@ test('split at entry boundaries, resume only the unconfirmed page after 429 and 
   assert.equal(restored.queue[0].sent,1)
   await flush(restored,hook,()=>{},send,()=>1000)
   assert.deepEqual(received,pages)
+  assert.match(received[0],/年初の定期点検/)
+  assert.equal(received.join('').match(/年初の定期点検/g).length,1)
   assert.deepEqual(restored.queue,[])
 })
 

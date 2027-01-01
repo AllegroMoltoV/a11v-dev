@@ -67,7 +67,7 @@ export async function poll(config,prior,now,collect=scan) {
     current=null
   }
   return {source:synced,unavailable:!current,attempt:now,success:current&&!incomplete(current)?now:prior?.success??null,
-    snapshot:current??prior?.snapshot??null,notifications:advance(initial,current,now)}
+    snapshot:current??prior?.snapshot??null,notifications:advance(initial,current,now,{fromSeed:!prior?.notifications})}
 }
 
 export function summary(state) {
