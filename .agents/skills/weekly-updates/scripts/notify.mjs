@@ -2,6 +2,9 @@ import { createHash } from 'node:crypto'
 
 const day = 86400000
 const japan = 9 * 3600000
+// The 2027 copyright check was completed before reminders were introduced.
+const firstReminderYear = 2028
+const scheduledYear = week => new Date(week * day).getUTCFullYear()
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 
 function index(rows, key, value) {
@@ -143,7 +146,7 @@ function weekly(state,snapshot,lines) {
 }
 
 // The caller persists this state together with the outbox before sending.
-export function advance(state,snapshot,now) {
+export function advance(state,snapshot,now,{fromSeed=false}={}) {
   const today = Math.floor((Date.parse(now)+japan)/day)
   if (!Number.isFinite(today)) throw Error('Invalid notification time')
   if (snapshot !== null && snapshot.mode !== 'monitor') throw Error('Expected a monitor snapshot')
@@ -202,8 +205,13 @@ export function advance(state,snapshot,now) {
   // An empty change set or unavailable GitHub must not suppress the heartbeat.
   if (today >= next.week + 7) {
     const lines=[]
-    add('weekly',{...weekly(next,snapshot,lines),...coverage},lines)
+    const counts={...weekly(next,snapshot,lines),...coverage}
     next.week += 7 * Math.floor((today-next.week)/7)
+    // Compare scheduled JST dates: a December report may be generated in January.
+    const year=scheduledYear(next.week)
+    if (!fromSeed && year>=firstReminderYear && year>scheduledYear(state.week))
+      lines.unshift('📅 年初の定期点検　a11v lab、Easy Sync Editor、Pianistroのコピーライト表記を確認してください。')
+    add('weekly',counts,lines)
   }
   return next
 }

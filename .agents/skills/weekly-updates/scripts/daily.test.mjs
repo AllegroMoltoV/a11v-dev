@@ -33,6 +33,16 @@ test('failed polling preserves the last successful snapshot and sends one failur
   assert.equal(summary(again).unsent[0].kind,'failure')
 })
 
+test('an old seed keeps the heartbeat without an annual reminder on initialization',async()=>{
+  const collect=async()=>seed
+  const first=await poll(config,null,'2028-01-06T00:00Z',collect)
+  assert.deepEqual(first.notifications.queue.map(x=>x.kind),['weekly'])
+  assert.doesNotMatch(first.notifications.queue[0].pages[0],/年初/)
+  const running=await poll(config,null,'2027-12-30T00:00Z',collect)
+  const due=await poll(config,running,'2028-01-06T00:00Z',collect)
+  assert.match(due.notifications.queue.at(-1).pages[0],/年初の定期点検/)
+})
+
 test('elapsed time alone cannot invalidate delivery evidence',async()=>{
   let input
   const late=await poll(config,null,'2026-12-31T00:00:00Z',async x=>{
