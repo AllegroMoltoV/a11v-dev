@@ -95,6 +95,8 @@ export function build({ outDir = join(root, "dist"), indexable = process.env.SIT
     .join("");
   const css = readFileSync(join(root, "src/style.css"), "utf8").trim().replace("/*FILTERS*/", filters).replace("__COUNT__", String(items.length + data.listOnly.length));
 
+  const year = new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Tokyo" }).format(new Date());
+  const copyright = year > "2026" ? `2026–${year}` : "2026";
   const page = ({ title, description, canonical, body, anchors = "", ld, noindex, homeIcon = false }) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${escAttr(description)}">${noindex ? '<meta name="robots" content="noindex">' : ""}
@@ -107,7 +109,7 @@ ${canonical ? `<meta property="og:image" content="${origin}${OG_IMAGE.path}"><me
 <main id="main">
 ${body}
 </main>
-<footer>&copy; 2026 ${data.footer.owner}. ${data.footer.links.map((l) => `<a href="${l.url}"${l.lang ? ` hreflang="${l.lang}"` : ""}>${esc(l.label)}</a>`).join(" ")}</footer></body></html>`;
+<footer>&copy; ${copyright} ${data.footer.owner}. ${data.footer.links.map((l) => `<a href="${l.url}"${l.lang ? ` hreflang="${l.lang}"` : ""}>${esc(l.label)}</a>`).join(" ")}</footer></body></html>`;
 
   const head = `<h1 translate="no"><a href="/">${logo}<span class="nm">${data.name}</span></a></h1>`;
   const tagLinks = (qs, prefix) => qs.map((k) => `<a href="${prefix}#f-${k}">${k}</a>`).join(" ");
